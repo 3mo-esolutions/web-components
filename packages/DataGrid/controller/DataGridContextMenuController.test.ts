@@ -31,13 +31,13 @@ describe('DataGridContextMenuController', () => {
 	}
 
 	it('should have a context menu only when the grid defines a row context menu template', async () => {
-		expect(fixture.component.contextMenuController.hasContextMenu).toBe(false)
+		expect(fixture.component.contextMenuController.hasContextMenus).toBe(false)
 		expect(fixture.component.hasContextMenu).toBe(false)
 
 		fixture.component.getRowContextMenuTemplate = rowContextMenuTemplate
 		await fixture.updateComplete
 
-		expect(fixture.component.contextMenuController.hasContextMenu).toBe(true)
+		expect(fixture.component.contextMenuController.hasContextMenus).toBe(true)
 		expect(fixture.component.hasContextMenu).toBe(true)
 	})
 
