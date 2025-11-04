@@ -60,6 +60,8 @@
 		"@3mo/pointer-controller": ">=1.6.0",
 		"@a11d/lit-application": "x",
 		"@3mo/flex": "x",
+		"@3mo/button": "x",
+		"@3mo/button-group": "x",
 		"@3mo/grid": "x",
 		"@3mo/scroller": ">=0.5.0",
 		"@3mo/icon": "x",
