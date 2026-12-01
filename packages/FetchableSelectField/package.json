@@ -1,6 +1,6 @@
 {
 	"name": "@3mo/fetchable-select-field",
-	"version": "0.3.4",
+	"version": "0.4.0",
 	"description": "A web component for select fields that fetch their options and search on the server as the user types.",
 	"repository": {
 		"type": "git",
@@ -30,6 +30,11 @@
 			"source": "./index.ts",
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
+		},
+		"./hideIfSingle": {
+			"source": "./hideIfSingle.ts",
+			"types": "./dist/hideIfSingle.d.ts",
+			"default": "./dist/hideIfSingle.js"
 		},
 		"./translations/*": {
 			"source": "./translations/*.ts",

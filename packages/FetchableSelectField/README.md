@@ -30,6 +30,8 @@ import '@3mo/fetchable-select-field'
 - [Server Search](https://3mo-esolutions.github.io/web-components/?path=/story/inputs-fetchable-select-field--server-search) — `searchParameters` turns what is typed into parameters for `fetch`, so the server searches, half a second after the last key.
 - [Parameters](https://3mo-esolutions.github.io/web-components/?path=/story/inputs-fetchable-select-field--parameters) — A change to `parameters` fetches again; each answer also fires `dataFetch`.
 - [Value](https://3mo-esolutions.github.io/web-components/?path=/story/inputs-fetchable-select-field--value) — `value` may be set before the options arrive; the field shows the selection as soon as they do.
+- [Auto Select Single](https://3mo-esolutions.github.io/web-components/?path=/story/inputs-fetchable-select-field--auto-select-single) — With `autoSelectSingle`, a fetch that returns exactly one item selects it, as there is nothing else to choose.
+- [Hide If Single](https://3mo-esolutions.github.io/web-components/?path=/story/inputs-fetchable-select-field--hide-if-single) — The `hideIfSingle` directive, imported from `@3mo/fetchable-select-field/hideIfSingle`, hides the field while it has fetched fewer than two items, and `autoSelectSingle` selects the one meanwhile.
 - [Options Render Limit](https://3mo-esolutions.github.io/web-components/?path=/story/inputs-fetchable-select-field--options-render-limit) — Only the first `optionsRenderLimit` fetched options render, 250 unless set; searching the server reaches the rest.
 - [Default Option Template](https://3mo-esolutions.github.io/web-components/?path=/story/inputs-fetchable-select-field--default-option-template) — Without `optionTemplate`, each fetched item becomes an option showing it as text, with its position as the value.
 
@@ -46,6 +48,7 @@ import '@3mo/fetchable-select-field'
 | `searchParameters` | `searchParameters` | `((keyword: string) => Partial<TDataFetcherParameters>) \| undefined` |  | A function turning the typed text into parameters for the fetch function when searching. |
 | `fetch` | `fetch` | `((parameters: TDataFetcherParameters \| undefined) => Promise<T[]>) \| undefined` |  | The function to fetch the data. |
 | `optionTemplate` | `optionTemplate` | `((data: T, index: number, array: T[]) => HTMLTemplateResult) \| undefined` |  | The template to render an option for each fetched item. |
+| `autoSelectSingle` | `autoSelectSingle` | `boolean` | `false` | Selects the option when a fetch returns exactly one item and the field has no other option, replacing any other value. |
 | `default` | `default` | `string \| undefined` |  | The text of a first menu item that clears the selection. |
 | `reflectDefault` | `reflectDefault` | `boolean` | `false` | Whether the input shows the `default` text while nothing is selected. |
 | `dense` | `dense` | `boolean` | `false` | Whether the field is dense. |

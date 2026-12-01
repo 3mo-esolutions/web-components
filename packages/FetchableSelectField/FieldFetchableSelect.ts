@@ -1,4 +1,4 @@
-import { component, css, property, event, html, type HTMLTemplateResult } from '@a11d/lit'
+import { component, css, property, event, html, type HTMLTemplateResult, type PropertyValues } from '@a11d/lit'
 import { hasChanged } from '@a11d/equals'
 import { FetcherController } from '@3mo/fetcher-controller'
 import { FieldSelect } from '@3mo/select-field'
@@ -16,6 +16,7 @@ export type FieldFetchableSelectParametersType = Record<string, unknown> | void
  * @attr searchParameters - A function turning the typed text into parameters for the fetch function when searching.
  * @attr fetch - The function to fetch the data.
  * @attr optionTemplate - The template to render an option for each fetched item.
+ * @attr autoSelectSingle - Selects the option when a fetch returns exactly one item and the field has no other option, replacing any other value.
  *
  * @i18n "Searching"
  * @i18n "Loading"
@@ -36,6 +37,8 @@ export class FieldFetchableSelect<T, TDataFetcherParameters extends FieldFetchab
 	@property({ type: Object, hasChanged }) searchParameters?: (keyword: string) => Partial<TDataFetcherParameters>
 
 	@property({ type: Object, hasChanged }) fetch?: (parameters: TDataFetcherParameters | undefined) => Promise<Array<T>>
+
+	@property({ type: Boolean }) autoSelectSingle = false
 
 	readonly fetcherController = new FetcherController(this, {
 		fetch: async ([parameters]) => {
@@ -93,6 +96,26 @@ export class FieldFetchableSelect<T, TDataFetcherParameters extends FieldFetchab
 	protected override get template() {
 		this.toggleAttribute('fetching', this.fetcherController.pending || this.searchFetcherController.pending)
 		return super.template
+	}
+
+	protected override updated(props: PropertyValues) {
+		super.updated(props)
+		this.selectSingle()
+	}
+
+	private singleSelectedOf?: Array<T>
+
+	/** Once per fetch, so the selection can be changed or cleared afterwards. */
+	private selectSingle() {
+		const fetched = this.fetcherController.value
+		if (!this.autoSelectSingle || this.searchesOnServer || fetched === this.singleSelectedOf) {
+			return
+		}
+		this.singleSelectedOf = fetched
+		const [option, ...others] = this.options
+		if (fetched?.length === 1 && option?.index !== undefined && !others.length && !option.disabled && !this.valueController.isSelected(option)) {
+			this.handleSelection([option.index])
+		}
 	}
 
 	protected override search() {
