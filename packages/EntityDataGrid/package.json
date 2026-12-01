@@ -1,6 +1,6 @@
 {
 	"name": "@3mo/entity-data-grid",
-	"version": "0.4.3",
+	"version": "0.4.4",
 	"description": "A web component for fetchable data grids that create, edit and delete entities through dialogs and a context menu.",
 	"repository": {
 		"type": "git",
@@ -46,7 +46,6 @@
 	},
 	"peerDependencies": {
 		"@a11d/lit": "x",
-		"@a11d/lit-application": "x",
 		"@3mo/fab": "x",
 		"@3mo/context-menu": "x",
 		"@3mo/entity-dialog": ">=0.6.1",

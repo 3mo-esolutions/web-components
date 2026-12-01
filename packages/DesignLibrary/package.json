@@ -1,6 +1,6 @@
 {
 	"name": "@3mo/del",
-	"version": "0.6.12",
+	"version": "0.6.13",
 	"description": "A bundle of the whole library, re-exported with Lit and the application framework, plus a business-suite app shell.",
 	"repository": {
 		"type": "git",
@@ -109,6 +109,7 @@
 		"@3mo/menu-bar": "x",
 		"@3mo/focus-controller": "x",
 		"@3mo/pointer-controller": "x",
+		"@3mo/reorderability": "x",
 		"@3mo/popover": ">=0.10.x",
 		"@3mo/intersection-observer": "x",
 		"@3mo/split-button": "x",
