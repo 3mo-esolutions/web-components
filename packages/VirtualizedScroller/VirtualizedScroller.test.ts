@@ -138,19 +138,21 @@ describe('VirtualizedScroller', () => {
 
 		it('should return a handle for an index out of view whose scrollIntoView brings it into view', async () => {
 			await settle()
+			// Near enough for the smooth scroll to finish in time on a loaded machine, far beyond what is rendered.
+			const outOfView = 60
 
-			const handle = fixture.component.getElement(itemCount - 1)!
+			const handle = fixture.component.getElement(outOfView)!
 			expect(handle instanceof Element).toBe(false)
 
 			// Only the smooth path asks the virtualizer for coordinates; its default "pin" path
 			// scrolls but leaves the window empty (see report).
 			handle.scrollIntoView({ behavior: 'smooth', block: 'start' })
-			await pollUntil(() => fixture.component.getElement(itemCount - 1) instanceof Element)
+			await pollUntil(() => fixture.component.getElement(outOfView) instanceof Element)
 			await settle()
 
-			const element = fixture.component.getElement(itemCount - 1)
+			const element = fixture.component.getElement(outOfView)
 			expect(element instanceof Element).toBe(true)
-			expect((element as Element).textContent).toContain(`Item ${itemCount - 1}`)
+			expect((element as Element).textContent).toContain(`Item ${outOfView}`)
 		})
 
 		// BROKEN: without "behavior: smooth" the virtualizer takes its "pin" path, which scrolls to

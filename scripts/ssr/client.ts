@@ -57,17 +57,30 @@ function serialize(node: Node): string {
 		return ''
 	}
 	// A server writes the value of a form control as its attribute, whereas the browser sets the
-	// property, so what they hold is compared instead. Class names may come in either order.
+	// property, so what they hold is compared instead.
 	const control = node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement || node instanceof HTMLSelectElement
 	const attributes = [...node.attributes]
 		.filter(attribute => attribute.name !== 'defer-hydration' && !attribute.name.startsWith('lit$'))
 		.filter(attribute => !control || (attribute.name !== 'value' && attribute.name !== 'checked'))
-		.map(attribute => `${attribute.name}="${attribute.name === 'class' ? attribute.value.split(' ').filter(Boolean).sort().join(' ') : attribute.value}"`)
+		.map(attribute => `${attribute.name}="${valueOf(attribute)}"`)
 		.concat(!control ? [] : [`.value="${node.value}"`])
 		.concat(node instanceof HTMLInputElement ? [`.checked="${node.checked}"`] : [])
 		.sort()
 	const shadow = !node.shadowRoot ? '' : `#shadow(${[...node.shadowRoot.childNodes].map(serialize).join('')})`
 	return `<${[node.localName, ...attributes].join(' ')}>${shadow}${[...node.childNodes].map(serialize).join('')}</${node.localName}>`
+}
+
+// Class names may come in either order. Private custom properties hold what an element measured, which the two copies
+// measure at different moments.
+function valueOf(attribute: Attr) {
+	switch (attribute.name) {
+		case 'class':
+			return attribute.value.split(' ').filter(Boolean).sort().join(' ')
+		case 'style':
+			return attribute.value.split(';').map(declaration => declaration.trim()).filter(declaration => declaration && !declaration.startsWith('--_')).join('; ')
+		default:
+			return attribute.value
+	}
 }
 
 function normalizeIds(serialized: string) {

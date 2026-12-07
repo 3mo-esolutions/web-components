@@ -107,9 +107,19 @@ export class Card extends Component {
 				gap: 0.375rem;
 				padding: var(--mo-card-header-padding, 1rem);
 
+				& > mo-flex {
+					flex: 1;
+					min-width: min(100%, 3.5rem);
+				}
+
 				slot[name=heading] {
 					display: block;
 					flex: 1;
+				}
+
+				[part=heading], [part=subHeading] {
+					overflow: hidden;
+					text-overflow: ellipsis;
 				}
 
 				div[part=avatar] {
@@ -180,7 +190,7 @@ export class Card extends Component {
 		return html`
 			<slot part='header' name='header' ?data-empty=${empty}>
 				${this.defaultHeaderAvatarTemplate}
-				<mo-flex justifyContent='space-around' ${style({ flex: '1' })}>
+				<mo-flex justifyContent='space-around'>
 					${this.defaultHeaderHeadingTemplate}
 					${this.defaultHeaderSubHeadingTemplate}
 				</mo-flex>
