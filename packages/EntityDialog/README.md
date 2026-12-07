@@ -43,9 +43,14 @@ import '@3mo/entity-dialog'
 | `primaryButtonText` | `primaryButtonText` | `string \| undefined` |  | The text of the default primary button. |
 | `secondaryButtonText` | `secondaryButtonText` | `string \| undefined` |  | The text of the default secondary button. |
 | `open` | `open` | `boolean` | `false` | Whether the dialog is open. |
+| `topLayerElement` |  | `ApplicationTopLayer` |  | The top layer inside the dialog, hosting nested dialogs and notifications while the dialog is open. |
 | `handleAction` |  | `(key: DialogActionKey) => void \| Promise<void>` |  | Called with the action taken: primary, secondary or cancellation. A dialog component sets it; without one, the dialog closes itself. |
+| `executingAction` |  | `DialogActionKey \| undefined` |  | The key of the action being run, such as to show its element as pending. |
 | `primaryOnEnter` | `primaryOnEnter` | `boolean` | `false` | Runs the primary action when Enter is pressed. |
+| `poppable` |  | `boolean` | `false` | Whether the dialog can pop out into a tab or window, set by the dialog component. |
+| `boundToWindow` |  | `boolean` | `false` | Whether the current URL routes to the dialog, as in the window it popped out into, set by the dialog component. |
 | `manualClose` | `manualClose` | `boolean` | `false` | Keeps the dialog open after its primary and secondary actions, leaving the closing to them. |
+| `errorHandler` |  | `DialogErrorHandler \| undefined` |  | Handles the errors thrown by the actions, with the default error handler if not set. |
 | `heading` | `heading` | `string` | `""` | The heading in the header. |
 
 #### Events

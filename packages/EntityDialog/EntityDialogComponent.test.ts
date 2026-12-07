@@ -155,6 +155,87 @@ describe('EntityDialogComponent', () => {
 			expect(saveSpy).not.toHaveBeenCalled()
 		})
 	})
+
+	describe('saving without closing', () => {
+		const savedEntity = new Entity()
+		const saveWithoutClosing = (dialog: DialogTest) => dialog['saveWithoutClosing']()
+
+		afterEach(() => new Promise(resolve => setTimeout(resolve, 50)))
+
+		describe('a new entity', () => {
+			const fixture = new ComponentTestFixture(() => new DialogTest({ parentId: 99 }))
+
+			it('should stay open on the saved entity, fetched by the ID it was saved with', async () => {
+				vi.spyOn(NotificationComponent, 'notifySuccess').mockResolvedValue(undefined)
+				saveSpy.mockResolvedValueOnce({ id: 42 })
+				fetchSpy.mockResolvedValueOnce(savedEntity)
+
+				await saveWithoutClosing(fixture.component)
+
+				expect(saveSpy).toHaveBeenCalledExactlyOnceWith(entity)
+				expect(fixture.component.parameters).toEqual({ parentId: 99, id: 42 })
+				expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(42)
+				expect(fixture.component['entity']).toBe(savedEntity)
+				expect(fixture.component.dialogElement.open).toBe(true)
+			})
+		})
+
+		describe('an existing entity', () => {
+			const fixture = new ComponentTestFixture(() => new DialogTest({ id: 10 }))
+
+			it('should keep its ID when saving resolves with nothing, and fetch it again', async () => {
+				vi.spyOn(NotificationComponent, 'notifySuccess').mockResolvedValue(undefined)
+				await fixture.component.fetcherController.taskComplete
+				fetchSpy.mockClear()
+
+				await saveWithoutClosing(fixture.component)
+
+				expect(fixture.component.parameters).toEqual({ id: 10 })
+				expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(10)
+			})
+
+			it('should notify success without offering to open the dialog it is still in', async () => {
+				const notifySuccessSpy = vi.spyOn(NotificationComponent, 'notifySuccess').mockResolvedValue(undefined)
+
+				await saveWithoutClosing(fixture.component)
+
+				expect(notifySuccessSpy).toHaveBeenCalledOnce()
+				const [message, ...options] = notifySuccessSpy.mock.lastCall!
+				expect(String(message)).toBe(String(fixture.component['successMessage']))
+				expect(options).toEqual([])
+			})
+
+			it('should pass a failed save to the error handler, neither fetching nor notifying', async () => {
+				const notifySuccessSpy = vi.spyOn(NotificationComponent, 'notifySuccess').mockResolvedValue(undefined)
+				const error = new Error('network down')
+				const handleErrorSpy = vi.spyOn(fixture.component as unknown as { handleError(error: Error): void }, 'handleError').mockReturnValue(undefined)
+				await fixture.component.fetcherController.taskComplete
+				fetchSpy.mockClear()
+				saveSpy.mockRejectedValueOnce(error)
+
+				await expect(saveWithoutClosing(fixture.component)).rejects.toBe(error)
+
+				expect(handleErrorSpy).toHaveBeenCalledExactlyOnceWith(error)
+				expect(fetchSpy).not.toHaveBeenCalled()
+				expect(notifySuccessSpy).not.toHaveBeenCalled()
+				expect(fixture.component.dialogElement.open).toBe(true)
+			})
+
+			it('should be ignored while the primary action is running', async () => {
+				const notifySuccessSpy = vi.spyOn(NotificationComponent, 'notifySuccess').mockResolvedValue(undefined)
+				let resolveSave!: () => void
+				saveSpy.mockReturnValueOnce(new Promise<void>(resolve => resolveSave = resolve))
+
+				const primaryAction = fixture.component['handleAction'](DialogActionKey.Primary)
+				await saveWithoutClosing(fixture.component)
+				resolveSave()
+				await primaryAction
+
+				expect(saveSpy).toHaveBeenCalledOnce()
+				expect(notifySuccessSpy).not.toHaveBeenCalled()
+			})
+		})
+	})
 })
 
 class LabeledEntity { }

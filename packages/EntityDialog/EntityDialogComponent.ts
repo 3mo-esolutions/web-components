@@ -34,13 +34,33 @@ export abstract class EntityDialogComponent<
 		return result
 	}
 
+	/**
+	 * Saves the entity like the primary action but leaves the dialog open on what was saved:
+	 * a new entity takes the ID of the saved one, and the entity is fetched again.
+	 */
+	protected async saveWithoutClosing() {
+		const execution = await this.executeAction(DialogActionKey.Primary)
+		if (!execution || execution.result instanceof Error) {
+			return
+		}
+
+		this.parameters = { ...this.parameters, id: this.getSavedEntityId(execution.result) }
+		await this.fetcherController.run()
+		this.entity = this.fetcherController.value!
+		NotificationComponent.notifySuccess(this.successMessage)
+	}
+
 	protected notifySuccess(result?: TResult | undefined) {
 		const DialogConstructor = this.constructor as Constructor<EntityDialogComponent<TEntity>>
-		const id = result !== null && typeof result === 'object' && 'id' in result ? result.id : this.parameters.id
+		const id = this.getSavedEntityId(result)
 		NotificationComponent.notifySuccess(this.successMessage, {
 			title: t('Open'),
 			handleClick: () => this.reconfirm(new DialogConstructor({ ...this.parameters, id })),
 		})
+	}
+
+	private getSavedEntityId(result?: TResult | undefined) {
+		return result !== null && typeof result === 'object' && 'id' in result ? result.id : this.parameters.id
 	}
 
 	private async reconfirm(dialog: EntityDialogComponent<TEntity>) {

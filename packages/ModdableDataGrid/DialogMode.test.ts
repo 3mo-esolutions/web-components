@@ -79,6 +79,7 @@ describe('DialogMode', () => {
 		expect(saved!.name).toBe('Edited')
 		expect(saved!.parameters).toEqual({ keyword: 'current' })
 		expect(modesController.save).toHaveBeenCalledExactlyOnceWith(saved!)
+		await waitUntil(() => !dialog.isConnected)
 		expect(dialog.isConnected).toBe(false)
 	})
 
