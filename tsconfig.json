@@ -415,6 +415,9 @@
 			"path": "./packages/Tree"
 		},
 		{
+			"path": "./packages/ContentVisibility"
+		},
+		{
 			"path": "./packages/VirtualizedList"
 		},
 		{
