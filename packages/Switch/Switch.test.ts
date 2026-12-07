@@ -44,6 +44,19 @@ describe('Switch', () => {
 			expect(spy).not.toHaveBeenCalled()
 		})
 
+		it('should not toggle when a click is dispatched to it while disabled', async () => {
+			fixture.component.disabled = true
+			await fixture.update()
+			const spy = spyOnChange()
+
+			mdSwitch().dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }))
+			await fixture.updateComplete
+
+			expect(fixture.component.selected).toBe(false)
+			expect(mdSwitch().selected).toBe(false)
+			expect(spy).not.toHaveBeenCalled()
+		})
+
 		it('should tunnel "disabled" to the md-switch', async () => {
 			fixture.component.disabled = true
 			await fixture.update()

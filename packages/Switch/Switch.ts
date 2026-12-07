@@ -133,6 +133,9 @@ export class Switch extends Component {
 	}
 
 	protected handleClick() {
+		if (this.disabled) {
+			return
+		}
 		this.selected = !this.selected
 		this.change.dispatch(this.selected)
 	}
