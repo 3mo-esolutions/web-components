@@ -33,6 +33,12 @@ describe('Menu', () => {
 					</mo-menu>
 				</mo-nested-menu-item>
 				<mo-nested-menu-item>Item 4</mo-nested-menu-item>
+				<mo-nested-menu-item>
+					<span>Item 5</span>
+					<mo-menu slot='submenu'>
+						<mo-menu-item>Item 5.1</mo-menu-item>
+					</mo-menu>
+				</mo-nested-menu-item>
 			</mo-menu>
 		`)
 
@@ -64,6 +70,14 @@ describe('Menu', () => {
 
 			const item = fixture.component.querySelectorAll('mo-nested-menu-item')[0]
 			item?.click()
+
+			expect(fixture.component.open).toBeTruthy()
+		})
+
+		it('should not close when the content of a nested-menu-item with submenu is clicked', () => {
+			fixture.component.open = true
+
+			fixture.component.querySelector<HTMLElement>('mo-nested-menu-item > span')?.click()
 
 			expect(fixture.component.open).toBeTruthy()
 		})

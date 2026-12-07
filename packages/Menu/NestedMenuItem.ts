@@ -93,7 +93,7 @@ export class NestedMenuItem extends MenuItem {
 
 	@eventListener('click')
 	protected handleClick(e: PointerEvent & { [Menu.preventClose]?: boolean }) {
-		if (e.target === this && this.hasSubMenu === true) {
+		if (this.hasSubMenu === true && !e.composedPath().includes(this.subMenu)) {
 			e[Menu.preventClose] = true
 		}
 	}

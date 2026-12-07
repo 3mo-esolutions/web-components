@@ -200,14 +200,6 @@ An item of a list, with an optional icon before its content.
 | --- | --- |
 | `icon` | The icon before the content. |
 
-### `mo-list-item-ripple`
-
-#### Properties
-
-| Name | Attribute | Type | Default | Description |
-| --- | --- | --- | --- | --- |
-| `disabled` | `disabled` | `boolean` | `false` | Whether the ripple is disabled |
-
 ### `mo-navigation-list-item`
 
 #### Properties

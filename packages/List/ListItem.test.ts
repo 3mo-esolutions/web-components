@@ -101,6 +101,58 @@ describe('ListItem', () => {
 			expect(clicks.length).toBe(0)
 		})
 	})
+
+	describe('ripple', () => {
+		const fixture = new ComponentTestFixture(html`
+			<div style='width: 400px'>
+				<mo-list-item id='outer'>
+					Outer
+					<mo-list-item id='inner'>Inner</mo-list-item>
+				</mo-list-item>
+			</div>
+		`)
+
+		const outer = () => fixture.component.querySelector<ListItem>('#outer')!
+		const inner = () => fixture.component.querySelector<ListItem>('#inner')!
+		const ripple = (item: ListItem, property: string) => item.style.getPropertyValue(`--_ripple-${property}`)
+
+		it('should render no ripple element and draw no layers at rest', async () => {
+			await userEvent.unhover(outer())
+
+			expect(outer().renderRoot.querySelector('md-ripple, mo-list-item-ripple')).toBeNull()
+			expect(getComputedStyle(outer(), '::before').content).toBe('none')
+			expect(getComputedStyle(outer(), '::after').content).toBe('none')
+		})
+
+		it('should draw the state layer while hovered', async () => {
+			await userEvent.hover(inner())
+
+			expect(getComputedStyle(inner(), '::before').content).not.toBe('none')
+			expect(getComputedStyle(inner(), '::before').opacity).toBe('0.08')
+		})
+
+		it('should start the wave where the press starts, under a new animation each press', async () => {
+			const { width, height } = inner().getBoundingClientRect()
+
+			await userEvent.click(inner(), { position: { x: 20, y: 10 } })
+			const first = ripple(inner(), 'animation')
+			expect(parseFloat(ripple(inner(), 'x'))).toBeCloseTo(20 - width / 2, -1)
+			expect(parseFloat(ripple(inner(), 'y'))).toBeCloseTo(10 - height / 2, -1)
+
+			await userEvent.click(inner(), { position: { x: 20, y: 10 } })
+			expect(ripple(inner(), 'animation')).not.toBe(first)
+		})
+
+		it('should leave the wave to the innermost pressed item, which picks an animation other than the one it inherits', async () => {
+			await userEvent.click(outer(), { position: { x: 4, y: 4 } })
+			expect(ripple(outer(), 'size')).not.toBe('')
+
+			await userEvent.click(inner())
+			expect(ripple(outer(), 'size')).toBe('')
+			expect(ripple(inner(), 'size')).not.toBe('')
+			expect(getComputedStyle(inner()).getPropertyValue('--_ripple-animation')).not.toBe(getComputedStyle(outer()).getPropertyValue('--_ripple-animation'))
+		})
+	})
 })
 describe('ListItem in a plain list', () => {
 	const fixture = new ComponentTestFixture(html`

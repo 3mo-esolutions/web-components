@@ -1,7 +1,7 @@
-import { Component, component, css, eventListener, html, property } from '@a11d/lit'
+import { Component, component, css, eventListener, html, isServer, property } from '@a11d/lit'
 import { disabledProperty } from '@3mo/disabled-property'
 import type { MaterialIcon } from '@3mo/icon'
-import './ListItemRipple.js'
+import { ListItemRipple } from './ListItemRipple.js'
 
 /**
  * An item of a list, with an optional icon before its content.
@@ -18,6 +18,12 @@ import './ListItemRipple.js'
  */
 @component('mo-list-item')
 export class ListItem extends Component {
+	static {
+		if (!isServer) {
+			document.addEventListener('pointerdown', event => ListItemRipple.press(event, event.composedPath().filter(target => target instanceof ListItem)), { capture: true })
+		}
+	}
+
 	@disabledProperty({ blockFocus: true }) disabled = false
 	@property() icon?: MaterialIcon
 	@property({ type: Boolean }) preventClickOnSpace = false
@@ -54,6 +60,8 @@ export class ListItem extends Component {
 			:host(:focus) {
 				outline: none;
 			}
+
+			${ListItemRipple.styles}
 		`
 	}
 
@@ -95,7 +103,6 @@ export class ListItem extends Component {
 	protected override get template() {
 		return html`
 			${!this.keyboardFocus ? html.nothing : html`<mo-focus-ring inward visible></mo-focus-ring>`}
-			<mo-list-item-ripple ?disabled=${this.disabled}></mo-list-item-ripple>
 			${this.iconTemplate}
 			<slot></slot>
 		`
