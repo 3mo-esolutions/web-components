@@ -73,6 +73,22 @@ describe('Localizer', () => {
 			expect(Localizer.locales.current.baseName).toBe('de-AT')
 		})
 
+		it('should adopt the browser\'s region for a selection naming none, keeping the selection\'s own extensions', () => {
+			mockPreferences('en-GB', 'zh-Hant-TW')
+
+			store('en-u-fw-sun')
+			expect(String(Localizer.locales.current)).toBe('en-GB-u-fw-sun')
+
+			store('en-US-u-fw-mon')
+			expect(String(Localizer.locales.current)).toBe('en-US-u-fw-mon')
+
+			store('zh-u-nu-hanidec')
+			expect(String(Localizer.locales.current)).toBe('zh-Hant-TW-u-nu-hanidec')
+
+			store('fr-u-hc-h12')
+			expect(String(Localizer.locales.current)).toBe('fr-u-hc-h12')
+		})
+
 		it('should resolve a tag which is not a locale to "en"', () => {
 			store('not a tag')
 

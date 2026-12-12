@@ -43,18 +43,31 @@ class Locales {
 		this.resolved = undefined
 	}
 
+	/**
+	 * The tag selected, given the region (and script) of the browser's matching language where it names none. Its own
+	 * extensions stay, so `en-u-fw-sun` reads as `en-GB-u-fw-sun` in a British browser rather than as American English.
+	 */
 	private get tag() {
 		const preferences = navigator?.languages ?? []
 		const tag = window?.location.search.split('lang=')[1]?.split('&')[0] || this.storage.value || preferences[0] || 'en'
-		return tag.includes('-') ? tag : preferences.find(preference => preference.startsWith(`${tag}-`)) ?? tag
+		const locale = Locales.parse(tag)
+		if (!locale || locale.region) {
+			return tag
+		}
+		const preference = preferences.map(Locales.parse).find(preference => preference?.language === locale.language && preference.region)
+		return !preference ? tag : String(new Intl.Locale(locale, { script: locale.script ?? preference.script, region: preference.region }))
 	}
 
-	private static resolve(tag: string) {
+	private static parse(tag: string) {
 		try {
 			return new Intl.Locale(tag)
 		} catch {
-			return new Intl.Locale('en')
+			return undefined
 		}
+	}
+
+	private static resolve(tag: string) {
+		return Locales.parse(tag) ?? new Intl.Locale('en')
 	}
 }
 
