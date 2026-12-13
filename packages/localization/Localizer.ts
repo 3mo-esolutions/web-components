@@ -33,8 +33,9 @@ class Locales {
 		return this.resolved ??= Locales.resolve(this.tag)
 	}
 
-	set current(value: Locale) {
-		this.storage.value = String(new Intl.Locale(value))
+	/** `undefined` forgets the selection, so the browser's locale is in effect again. */
+	set current(value: Locale | undefined) {
+		this.storage.value = value === undefined ? undefined : String(new Intl.Locale(value))
 		this.forget()
 		this.change.dispatch(this.current)
 	}

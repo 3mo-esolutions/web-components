@@ -60,6 +60,16 @@ describe('Localizer', () => {
 			expect(Localizer.locales.current.baseName).toBe('en')
 		})
 
+		it('should forget the selection on undefined', () => {
+			mockPreferences('de-AT')
+			Localizer.locales.current = 'fr'
+
+			Localizer.locales.current = undefined
+
+			expect(localStorage.getItem(storageKey)).toBeNull()
+			expect(Localizer.locales.current.baseName).toBe('de-AT')
+		})
+
 		it('should adopt the region of the browser language matching a selection without one', () => {
 			mockPreferences('en-US', 'de-CH')
 
