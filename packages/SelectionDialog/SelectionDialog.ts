@@ -2,7 +2,7 @@ import { component, css, html, join, query, state, type HTMLTemplateResult, type
 import { DialogActionKey, DialogComponent } from '@a11d/lit-application'
 import { label } from '@a11d/metadata'
 import { DialogSize } from '@3mo/dialog'
-import { type DataGrid, DataGridSelectability } from '@3mo/data-grid'
+import { type DataGrid, type DataGridRow, DataGridSelectability } from '@3mo/data-grid'
 import '@3mo/localization'
 import '@3mo/loading-button'
 
@@ -22,6 +22,7 @@ export type SelectionDialogResult<TData, TMultipleSelection extends boolean> = T
 /**
  * A dialog for picking an entry, or several with `multipleSelection`, from the data grid of its `dataGridTemplate`.
  * A click selects a row; the primary button, or the first item of a row's context menu, confirms with the selected entries.
+ * A double-click on a selectable row confirms with its entry alone.
  *
  * @element mo-selection-dialog
  *
@@ -65,7 +66,9 @@ export class SelectionDialog<TData, TMultipleSelection extends boolean = false> 
 		this.dataGrid.detailsOnClick = true
 		this.dataGrid.multipleDetails = true
 		this.dataGrid.selectability = this.parameters.multipleSelection ? DataGridSelectability.Multiple : DataGridSelectability.Single
+		this.dataGrid.primaryContextMenuItemOnDoubleClick = false
 		this.dataGrid.selectionChange.subscribe(this.handleSelectionChange)
+		this.dataGrid.rowDoubleClick.subscribe(this.handleRowDoubleClick)
 		const getContextMenuTemplate = this.dataGrid.getRowContextMenuTemplate
 		this.dataGrid.getRowContextMenuTemplate = (data: Array<TData>) => html`${join([
 			html`
@@ -79,9 +82,16 @@ export class SelectionDialog<TData, TMultipleSelection extends boolean = false> 
 
 	protected override disconnected() {
 		this.dataGrid?.selectionChange.unsubscribe(this.handleSelectionChange)
+		this.dataGrid?.rowDoubleClick.unsubscribe(this.handleRowDoubleClick)
 	}
 
 	private readonly handleSelectionChange = () => this.selectedData = [...this.dataGrid.selectedData]
+
+	private readonly handleRowDoubleClick = (row: DataGridRow<TData>) => {
+		if (row.dataRecord.isSelectable) {
+			this.confirmWith([row.data])
+		}
+	}
 
 	/** A row's context menu acts on the rows it was opened for, which need not be selected. */
 	private confirmWith(data: Array<TData>) {

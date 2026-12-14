@@ -109,6 +109,25 @@ describe('SelectionDialog', () => {
 		container.remove()
 	})
 
+	it('should confirm with only the double-clicked entry, even when others are selected', async () => {
+		const { confirmation, dataGrid } = await open<true>({ multipleSelection: true })
+
+		dataGrid.select([people[0]!, people[1]!])
+		dataGrid.rowDoubleClick.dispatch({ data: people[2]!, dataRecord: { isSelectable: true } } as any)
+
+		await expect(confirmation).resolves.toEqual([people[2]])
+	})
+
+	it('should not confirm with a double-clicked entry that is not selectable', async () => {
+		const { dialog, confirmation, dataGrid } = await open()
+
+		dataGrid.rowDoubleClick.dispatch({ data: people[2]!, dataRecord: { isSelectable: false } } as any)
+		await new Promise(resolve => setTimeout(resolve, 50))
+
+		expect(dialog.selectedData).toEqual([])
+		await cancel(dialog, confirmation)
+	})
+
 	it('should keep the context menu of the data grid below its own item', async () => {
 		const dialog = new SelectionDialog<Person>({
 			data: Person,
