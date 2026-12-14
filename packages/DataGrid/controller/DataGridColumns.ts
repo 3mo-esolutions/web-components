@@ -46,6 +46,23 @@ export class DataGridColumns<TData> extends ArrayLikeView<DataGridColumn<TData>>
 		return this.filter(column => column.hidden === false)
 	}
 
+	/** Whether the modifications change anything about the definitions. */
+	get modified() {
+		return !this.composesTo([])
+	}
+
+	/** Whether the given modifications describe the columns as they are, however differently they are written. */
+	composesTo(modifications: ReadonlyArray<DataGridColumnModification<TData>>) {
+		const composed = this.composed(modifications)
+		return this.every((column, index) => {
+			const other = composed[index]!
+			return column.dataSelector === other.dataSelector
+				&& column.width === other.width
+				&& column.hidden === other.hidden
+				&& column.sticky === other.sticky
+		})
+	}
+
 	get(dataSelector: KeyPath.Of<TData>) {
 		return this.find(column => column.dataSelector === dataSelector)
 	}

@@ -73,6 +73,12 @@ The grid renders cells only for the rows near the viewport, so it scrolls throug
 <Description of={DataGridStories.EmptyState} />
 <Canvas of={DataGridStories.EmptyState} />
 
+## Remembering columns
+
+A grid which has a `DataGridPersistenceController` remembers the columns its user has changed: their order, widths, visibility and stickiness. They are kept in the browser's IndexedDB under the grid's tag, or under the `key` and in the `adapter` the controller is given; `DataGridPersistenceController.defaultAdapter` replaces the storage for every grid, with the modes adapter of the moddable data grids for instance.
+
+<DocsStory of={DataGridStories.Persistence} />
+
 ## In a card
 
 `@3mo/data-grid-card-integration`, which `@3mo/del` imports, drops the padding of a `mo-card` around a grid inside it, so the grid spans the card's full width. It keeps room above the toolbar of a card without a heading, and below the grid when other content follows it.

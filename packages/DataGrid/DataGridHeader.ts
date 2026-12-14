@@ -1,5 +1,6 @@
 import { component, Component, css, html, property, event, style, live, queryAll, repeat, bind } from '@a11d/lit'
 import { observeResize } from '@3mo/resize-observer'
+import { tooltip } from '@3mo/tooltip'
 import { Localizer } from '@3mo/localization'
 import { DataGridSelectability, type DataGrid, type DataGridColumn, type DataGridColumnsController, type DataGridColumnHeader } from './index.js'
 
@@ -244,6 +245,13 @@ export class DataGridHeader<TData> extends Component {
 										${this.dataGrid.visibleColumns.length.format()}/${this.dataGrid.columns.length.format()}
 									</span>
 								`}>
+									${!this.dataGrid.controller.columns.columns.modified ? html.nothing : html`
+										<mo-icon-button slot='action' dense icon='restart_alt' data-test-id='reset-columns'
+											style='color: var(--mo-color-gray)'
+											${tooltip(t('Reset'))}
+											@click=${() => this.dataGrid.controller.columns.columns.modifications.set()}
+										></mo-icon-button>
+									`}
 									${this.dataGrid.columns.map(this.getColumnTemplate)}
 								</mo-section>
 							</mo-flex>

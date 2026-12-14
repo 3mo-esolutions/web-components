@@ -1,15 +1,20 @@
-import { Controller } from '@a11d/lit'
+import { equals } from '@a11d/equals'
+import { DataGridPersistenceController } from '@3mo/data-grid'
 import { type FetchableDataGridParametersType } from '@3mo/fetchable-data-grid'
-import { type ModdableDataGrid, type ModdableDataGridMode } from './index.js'
+import { type ModdableDataGrid, ModdableDataGridMode, ModdableDataGridModeColumn } from './index.js'
 
-export class DataGridModesController<TData, TParameters extends FetchableDataGridParametersType> extends Controller {
-	readonly dataGridKey = `ModdableDataGrid.${this.host.tagName.toLowerCase()}`
+/**
+ * Persists a moddable data grid as modes: the persisted state grows by the sorting, pagination and parameters,
+ * there are many of them, the selected one is the state the data grid follows, and none is saved until its user says so.
+ */
+export class DataGridModesController<TData, TParameters extends FetchableDataGridParametersType> extends DataGridPersistenceController<TData> {
+	override readonly dataGridKey = `ModdableDataGrid.${this.host.tagName.toLowerCase()}`
 
 	private _defaultMode?: ModdableDataGridMode<TData, TParameters>
 	get defaultMode() { return this._defaultMode }
 
-	private _selectedMode?: ModdableDataGridMode<TData, TParameters>
-	get selectedMode() { return this._selectedMode }
+	protected declare stored?: ModdableDataGridMode<TData, TParameters>
+	get selectedMode() { return this.stored }
 
 	private _modes = new Array<ModdableDataGridMode<TData, TParameters>>()
 	get modes() { return this._modes }
@@ -22,7 +27,7 @@ export class DataGridModesController<TData, TParameters extends FetchableDataGri
 		return this.modes.filter(m => !m.archived || m.id === this.selectedMode?.id)
 	}
 
-	private get adapter() {
+	protected override get adapter() {
 		return this.host.modesAdapter
 	}
 
@@ -41,12 +46,12 @@ export class DataGridModesController<TData, TParameters extends FetchableDataGri
 	}
 
 	override async hostConnected() {
-		await this.fetch()
+		await super.hostConnected()
 		this.host.fetcherController.disabled = false
 		this.host.requestFetch()
 	}
 
-	private async fetch() {
+	protected override async fetch() {
 		await this.fetchAll()
 		await this.fetchSelected()
 		this.host.requestUpdate()
@@ -66,9 +71,12 @@ export class DataGridModesController<TData, TParameters extends FetchableDataGri
 
 	async set(mode: ModdableDataGridMode<TData, TParameters> | undefined) {
 		await this.adapter.setSelectedId(this.dataGridKey, mode?.id)
-		this._selectedMode = mode
-		this.host.modeChange.dispatch(mode);
-		(this.selectedMode ?? this.defaultMode)?.apply(this.host)
+		this.stored = mode
+		this.host.modeChange.dispatch(mode)
+		const applied = this.selectedMode ?? this.defaultMode
+		if (applied) {
+			this.apply(applied)
+		}
 	}
 
 	/**
@@ -91,23 +99,52 @@ export class DataGridModesController<TData, TParameters extends FetchableDataGri
 		// One at a time: a read-modify-write adapter — IndexedDb being one — loses writes to itself
 		// when the changed modes race each other.
 		for (const mode of changed) {
-			await this.adapter.save(this.dataGridKey, mode)
+			await super.save(mode)
 		}
 	}
 
-	async save(mode: ModdableDataGridMode<TData, TParameters>) {
-		await this.adapter.save(this.dataGridKey, mode)
+	override async save(mode: ModdableDataGridMode<TData, TParameters>) {
+		await super.save(mode)
 		await this.fetch()
 	}
 
-	async delete(mode: ModdableDataGridMode<TData, TParameters>) {
+	override async delete(mode: ModdableDataGridMode<TData, TParameters>) {
 		const deletion = async () => {
 			if (this.selectedMode?.id === mode.id) {
 				this.set(undefined)
 			}
-			await this.adapter.delete(this.dataGridKey, mode)
+			await super.delete(mode)
 			await this.fetch()
 		}
 		await (this.options?.confirmDeletion?.(mode, deletion) ?? deletion())
+	}
+
+	/** A mode is saved when its user says so. */
+	protected override autosave() { }
+
+	/** The state of the data grid as a mode: the selected one with what its user has changed, or a new one. */
+	override read() {
+		const { id, name, index, archived } = this.selectedMode ?? {}
+		return new ModdableDataGridMode<TData, TParameters>({
+			id, name, index, archived,
+			columns: super.read().columns?.map(c => new ModdableDataGridModeColumn<TData>(c)),
+			pagination: this.host.pagination?.toString(),
+			parameters: structuredClone(this.host.parameters) ?? {} as TParameters,
+			sorting: structuredClone(this.host.sorting) ?? [],
+		})
+	}
+
+	override apply(mode: ModdableDataGridMode<TData, TParameters>) {
+		const clone = mode.clone()
+		super.apply(clone)
+		this.host.sort(clone.sorting ?? [])
+		this.host.setPagination(clone.pagination)
+		this.host.setParameters(clone.parameters ?? {} as TParameters)
+	}
+
+	/** Whether re-applying the selected mode would change anything. */
+	override get hasUnsavedChanges() {
+		const mode = this.selectedMode
+		return !!mode && (super.hasUnsavedChanges || !this.read().with({ columns: undefined })[equals](mode.with({ columns: undefined })))
 	}
 }

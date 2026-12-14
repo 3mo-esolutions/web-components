@@ -4,9 +4,8 @@ import { ReorderabilityController } from '@3mo/reorderability'
 import { FetchableDataGrid, type FetchableDataGridParametersType } from '@3mo/fetchable-data-grid'
 import '@3mo/localization'
 import { DialogDeletion } from '@3mo/standard-dialogs'
-import { ModdableDataGridMode, ModdableDataGridModeColumn } from './ModdableDataGridMode.js'
+import { type ModdableDataGridMode } from './ModdableDataGridMode.js'
 import { DialogMode } from './DialogMode.js'
-import { equals } from '@a11d/equals'
 import { IndexedDbAdapter, type ModdableDataGridChip, type ModdableDataGridModesAdapter } from './index.js'
 import { DataGridModesController } from './DataGridModesController.js'
 
@@ -137,26 +136,11 @@ export abstract class ModdableDataGrid<TData, TParameters extends FetchableDataG
 	}
 
 	get currentMode() {
-		return ModdableDataGridMode.fromDataGrid(this)
+		return this.modesController.read()
 	}
 
 	get hasUnsavedChanges() {
-		const mode = this.mode
-		if (!mode) {
-			return false
-		}
-		// The columns of a mode are compared by the columns they compose to rather than by the shape
-		// of their modifications, as the very same columns can be described in more than one way — a
-		// view saved before columns were split into definitions and modifications holds a fully
-		// specified modification of every column, and modifying a column back and forth leaves
-		// modifications behind which change nothing. So "unsaved changes" asks exactly one question:
-		// would re-applying the mode change anything?
-		const columns = this.columnsController.columns
-		const composed = (modifications: ReadonlyArray<ModdableDataGridModeColumn<TData>> = []) =>
-			columns.composed(modifications).map(c => ModdableDataGridModeColumn.fromColumn(c))
-		const currentMode = this.currentMode
-		currentMode.columns = composed([...columns.modifications])
-		return !currentMode[equals](mode.with({ columns: composed(mode.columns) }))
+		return this.modesController.hasUnsavedChanges
 	}
 
 	protected override get template() {

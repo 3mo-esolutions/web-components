@@ -38,31 +38,6 @@ export class ModdableDataGridModeColumn<T> implements DataGridColumnModification
 }
 
 export class ModdableDataGridMode<TData, TDataFetcherParameters extends FetchableDataGridParametersType> {
-	/**
-	 * Extracts the mode from the current point in time of the data grid
-	 * @param dataGrid The data grid to extract the mode from
-	 * @returns The extracted mode
-	 */
-	static fromDataGrid<TData, TParameters extends FetchableDataGridParametersType>(dataGrid: ModdableDataGrid<TData, TParameters, any>) {
-		return new ModdableDataGridMode<TData, TParameters>({
-			// Non situational properties
-			id: dataGrid.mode?.id,
-			name: dataGrid.mode?.name,
-			index: dataGrid.mode?.index,
-			archived: dataGrid.mode?.archived,
-			// Situational properties
-			// The columns modifications are the intent about column order and presentation, so a mode
-			// stores exactly that intent rather than a materialized snapshot of the columns. No intent
-			// at all — the columns following their definitions untouched — is stored as no columns.
-			columns: !dataGrid.columnsController.columns.modifications.length
-				? undefined
-				: dataGrid.columnsController.columns.modifications.map(c => new ModdableDataGridModeColumn<TData>(c)),
-			pagination: dataGrid.pagination?.toString(),
-			parameters: structuredClone(dataGrid.parameters) ?? {} as TParameters,
-			sorting: structuredClone(dataGrid.sorting) ?? [],
-		})
-	}
-
 	readonly id!: string
 	readonly name!: string
 	index?: number
@@ -175,13 +150,5 @@ export class ModdableDataGridMode<TData, TDataFetcherParameters extends Fetchabl
 
 	delete(dataGrid: ModdableDataGrid<TData, TDataFetcherParameters, any>) {
 		return dataGrid.modesController.delete(this)
-	}
-
-	apply(dataGrid: ModdableDataGrid<TData, TDataFetcherParameters, any>) {
-		const clone = this.clone()
-		dataGrid.columnsController.columns.modifications.set(clone.columns)
-		dataGrid.sort(clone.sorting ?? [])
-		dataGrid.setPagination(clone.pagination)
-		dataGrid.setParameters(clone.parameters ?? {} as TDataFetcherParameters)
 	}
 }

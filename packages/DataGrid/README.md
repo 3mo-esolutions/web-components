@@ -54,6 +54,7 @@ import '@3mo/data-grid'
 - [Constrained Height](https://3mo-esolutions.github.io/web-components/?path=/story/data-data-grids-data-grid--constrained-height) — A `height`, a `max-height` or a share of a flex or grid container of a definite size gives the grid a height, which it takes and scrolls its rows in.
 - [Export](https://3mo-esolutions.github.io/web-components/?path=/story/data-data-grids-data-grid--export) — `exportable` adds a button to the footer that downloads the rows as CSV, sub rows included.
 - [Empty State](https://3mo-esolutions.github.io/web-components/?path=/story/data-data-grids-data-grid--empty-state) — Without data, the grid shows an empty state, which the `error-no-content` slot replaces.
+- [Persistence](https://3mo-esolutions.github.io/web-components/?path=/story/data-data-grids-data-grid--persistence) — A grid having a `DataGridPersistenceController` remembers its columns: resize, hide or reorder a column and it is saved, shown below, and applied again after a reload.
 - [In A Card](https://3mo-esolutions.github.io/web-components/?path=/story/data-data-grids-data-grid--in-a-card) — In a `mo-card`, the grid spans the card's full width under its heading.
 - [Custom Data Grid](https://3mo-esolutions.github.io/web-components/?path=/story/data-data-grids-data-grid--custom-data-grid) — Arrow keys move between cells, Space selects, Enter or a double click edits and Ctrl+C copies; a heading sorts when clicked, moves when dragged and resizes by its edge.
 

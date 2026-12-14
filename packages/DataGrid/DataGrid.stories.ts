@@ -7,9 +7,12 @@ import { fiftyPeople, fiveFamilies, fivePeople, hundredPeople, thousandPeople, t
 import addressColumnSource from './stories/AddressColumn.ts?raw'
 import customDataGridSource from './stories/CustomDataGrid.ts?raw'
 import orderPositionsSource from './stories/OrderPositions.ts?raw'
+import rememberedDataGridSource from './stories/RememberedDataGrid.ts?raw'
 import './stories/AddressColumn.js'
 import './stories/CustomDataGrid.js'
 import './stories/OrderPositions.js'
+import './stories/RememberedDataGrid.js'
+import './stories/PersistedState.js'
 
 type Args = {
 	readonly headerHidden: boolean
@@ -413,6 +416,15 @@ export const EmptyState: Story = {
 			<mo-data-grid-column-text heading='Address' dataSelector='address'></mo-data-grid-column-text>
 			<mo-data-grid-column-date heading='Birth Date' dataSelector='birthDate'></mo-data-grid-column-date>
 		</mo-data-grid>
+	`,
+}
+
+/** A grid having a `DataGridPersistenceController` remembers its columns: resize, hide or reorder a column and it is saved, shown below, and applied again after a reload. "Reset" in the column settings deletes it. */
+export const Persistence: Story = {
+	parameters: sourceOf(rememberedDataGridSource),
+	render: () => html`
+		<story-remembered-data-grid style='height: 320px'></story-remembered-data-grid>
+		<story-persisted-state dataGridKey='DataGrid.story-remembered-data-grid'></story-persisted-state>
 	`,
 }
 

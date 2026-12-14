@@ -1,6 +1,6 @@
 {
 	"name": "@3mo/moddable-data-grid",
-	"version": "0.8.7",
+	"version": "0.9.0",
 	"description": "A web component for fetchable data grids with user-saved views of columns, sorting and filters, stored in IndexedDB.",
 	"repository": {
 		"type": "git",
@@ -59,7 +59,7 @@
 		"@3mo/scroller": ">=0.5.x",
 		"@3mo/popover": ">=0.8.x",
 		"@3mo/chip": ">=0.4.0",
-		"@3mo/data-grid": ">=0.36.0",
+		"@3mo/data-grid": ">=0.42.0",
 		"@3mo/reorderability": ">=0.3.x",
 		"@3mo/fetchable-data-grid": ">=0.8.0",
 		"@3mo/standard-dialogs": "x",

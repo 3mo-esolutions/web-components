@@ -218,6 +218,54 @@ describe('DataGridColumns', () => {
 		})
 	})
 
+	describe('modified', () => {
+		it('should not be modified while nobody has changed the columns', () => {
+			expect(columnsWith('id', 'name').modified).toBe(false)
+		})
+
+		it.each([
+			['hidden', { hidden: true }],
+			['resized', { width: '200px' }],
+			['stuck', { sticky: 'start' as const }],
+		])('should be modified once a column is %s', (_, modification) => {
+			const columns = columnsWith('id', 'name')
+
+			columns.modify('id', modification)
+
+			expect(columns.modified).toBe(true)
+		})
+
+		it('should be modified once a column is moved', () => {
+			const columns = columnsWith('id', 'name')
+
+			columns.modify('id', {})
+			columns.move('id', 1)
+
+			expect(columns.modified).toBe(true)
+		})
+
+		it('should not be modified by modifications which change nothing', () => {
+			const columns = columnsWith('id', 'name')
+
+			columns.modify('id', { hidden: true })
+			columns.modify('id', { hidden: false })
+
+			expect(columns.modifications.length).toBe(2)
+			expect(columns.modified).toBe(false)
+		})
+	})
+
+	describe('composesTo', () => {
+		it('should accept modifications which describe the same columns differently', () => {
+			const columns = columnsWith('id', 'name')
+
+			columns.modify('name', { width: '200px' })
+
+			expect(columns.composesTo([{ dataSelector: 'name', width: '200px' }])).toBe(false)
+			expect(columns.composesTo([{ dataSelector: 'id' }, { dataSelector: 'name', width: '200px', hidden: false }])).toBe(true)
+		})
+	})
+
 	describe('visible', () => {
 		it('should be the columns which are not hidden', () => {
 			const columns = columnsWith('id', 'name')

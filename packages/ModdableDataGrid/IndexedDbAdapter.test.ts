@@ -1,4 +1,6 @@
 import localForage from 'localforage'
+import { html } from '@a11d/lit'
+import { DataGrid, DataGridPersistenceController } from '@3mo/data-grid'
 import { IndexedDbAdapter } from './IndexedDbAdapter.js'
 import { ModdableDataGridMode } from './ModdableDataGridMode.js'
 
@@ -98,5 +100,53 @@ describe('IndexedDbAdapter', () => {
 		expect((await adapter.getAll(second)).map(m => m.name)).toEqual(['Of the second grid'])
 		expect(await adapter.getSelectedId(first)).toBe('1')
 		expect(await adapter.getSelectedId(second)).toBeUndefined()
+	})
+
+	describe('as the persistence adapter of a data grid', () => {
+		type Person = { name: string, age: number }
+
+		const key = 'IndexedDbAdapter.test.persistence'
+		const dataGridKey = `DataGrid.${key}`
+
+		class TestIndexedDbPersistenceDataGrid extends DataGrid<Person> {
+			readonly persistence = new DataGridPersistenceController<Person>(this, { key, adapter: new IndexedDbAdapter<Person, any>() })
+
+			protected override get columnsTemplate() {
+				return html`
+					<mo-data-grid-column-text heading='Name' dataSelector='name'></mo-data-grid-column-text>
+					<mo-data-grid-column-number heading='Age' dataSelector='age'></mo-data-grid-column-number>
+				`
+			}
+		}
+
+		customElements.define('test-indexed-db-persistence-data-grid', TestIndexedDbPersistenceDataGrid)
+
+		const age = (dataGrid: DataGrid<Person>) => dataGrid.columns.find(c => c.dataSelector === 'age')
+
+		const connect = async () => {
+			const read = vi.spyOn(IndexedDbAdapter.prototype, 'get').mockClear()
+			const dataGrid = new TestIndexedDbPersistenceDataGrid()
+			document.body.append(dataGrid)
+			await vi.waitFor(() => expect(read).toHaveBeenCalled())
+			await read.mock.results[0]!.value
+			await new Promise(resolve => setTimeout(resolve))
+			return dataGrid
+		}
+
+		afterEach(() => localForage.removeItem(`${dataGridKey}.Modes`))
+
+		it('should keep the columns of the data grid next to its modes and hand them back', async () => {
+			await adapter.save(dataGridKey, mode('view', 'View'))
+
+			const dataGrid = await connect()
+			age(dataGrid)!.modify({ width: '200px' })
+			dataGrid.remove()
+
+			await vi.waitFor(async () => expect((await adapter.getAll(dataGridKey)).map(m => m.id)).toEqual([DataGridPersistenceController.defaultId, 'view']))
+
+			const next = await connect()
+			expect(age(next)!.width).toBe('200px')
+			next.remove()
+		})
 	})
 })

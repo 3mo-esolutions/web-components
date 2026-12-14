@@ -164,6 +164,24 @@ describe('DataGridHeader', () => {
 			expect(fixture.component.columnsController.columns.modifications.get('age')?.hidden).toBe(false)
 		})
 
+		describe('when the columns are modified', () => {
+			const resetButtonOf = (header: DataGridHeader<Person>) => header.renderRoot.querySelector<IconButton>('mo-icon-button[data-test-id=reset-columns]')
+
+			it('should offer no reset while the columns follow their definitions', async () => {
+				expect(resetButtonOf(await settle())).toBeNull()
+			})
+
+			it('should reset the columns to their definitions', async () => {
+				fixture.component.columns.find(c => c.dataSelector === 'age')!.modify({ hidden: true, width: '200px' })
+
+				resetButtonOf(await settle())!.click()
+
+				expect(fixture.component.columnsController.columns.modifications.length).toBe(0)
+				expect(fixture.component.visibleColumns.map(c => c.dataSelector)).toEqual(['name', 'age'])
+				expect(resetButtonOf(await settle())).toBeNull()
+			})
+		})
+
 		it('should bind font size and row height to the grid', async () => {
 			const header = await settle()
 			const [fontSizeField, rowHeightField] = [...header.renderRoot.querySelectorAll('mo-field-select')]
