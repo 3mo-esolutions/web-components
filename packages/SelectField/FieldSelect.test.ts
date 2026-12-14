@@ -117,6 +117,13 @@ describe('FieldSelect', () => {
 		return { changeSpy, dataChangeSpy, indexChangeSpy }
 	}
 
+	it('should focus its input when focused', async () => {
+		await fixture.component.focus()
+
+		expect(fixture.component.shadowRoot!.activeElement).toBe(fixture.component.renderRoot.querySelector('input'))
+		fixture.component.renderRoot.querySelector('input')!.blur()
+	})
+
 	describe('default option', () => {
 		it('should not render by default', () => expect(getDefaultOption()).toBeUndefined())
 

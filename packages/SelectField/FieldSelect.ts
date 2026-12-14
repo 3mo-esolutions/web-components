@@ -561,6 +561,11 @@ export class FieldSelect<T> extends FieldComponent<Value> {
 		this.combobox.input.value?.focus()
 	}
 
+	override async focus(options?: FocusOptions) {
+		await this.updateComplete
+		this.combobox.input.value?.focus(options)
+	}
+
 	protected get searchKeyword() {
 		return this.searchString?.trim() || ''
 	}
