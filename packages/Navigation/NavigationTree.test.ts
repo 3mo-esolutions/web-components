@@ -54,6 +54,31 @@ describe('NavigationTree', () => {
 		expect(itemOf('Quarterly').open).toBe(true)
 	})
 
+	describe('when the application hands over fresh copies of the same navigations', () => {
+		const copies = () => [
+			navigation('Dashboard'),
+			navigation('Reports', { current: true, children: [navigation('Overview'), navigation('Annual', { current: true })] }),
+		]
+
+		const copiesFixture = new ComponentTestFixture(() => {
+			const tree = new NavigationTree()
+			tree.navigations = copies()
+			return tree
+		})
+
+		const openOf = (label: string) => [...copiesFixture.component.renderRoot.querySelectorAll<NavigationTreeItem>('mo-navigation-tree-item')]
+			.find(item => item.textContent?.trim().startsWith(label))!.open
+
+		it('should open the ancestors of the current page again', async () => {
+			await vi.waitFor(() => expect(openOf('Reports')).toBe(true))
+
+			copiesFixture.component.navigations = copies()
+			await copiesFixture.updateComplete
+
+			await vi.waitFor(() => expect(openOf('Reports')).toBe(true))
+		})
+	})
+
 	describe('invoking a destination', () => {
 		const invocationFixture = new ComponentTestFixture(() => {
 			const tree = new NavigationTree()

@@ -74,6 +74,10 @@ export class Tree extends Component {
 
 	/** Opens the item's ancestors and puts the cursor on it. */
 	reveal(item: string | TreeItem) {
+		if (item instanceof TreeItem && !this.allItems.includes(item)) {
+			// Items replaced in the same render are only announced by the slot afterwards.
+			this.handleItemsChange()
+		}
 		return this.controller.reveal(this.itemOf(item)!)
 	}
 
