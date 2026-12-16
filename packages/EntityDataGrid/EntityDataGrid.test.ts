@@ -54,7 +54,7 @@ describe('EntityDataGrid', () => {
 			<mo-entity-data-grid .fetch=${() => Promise.resolve([{ id: 1, name: 'John' }])}></mo-entity-data-grid>
 		`)
 
-		const getCreateButton = () => fixture.component.renderRoot.querySelector('mo-loading-button')
+		const getCreateButton = () => fixture.component.renderRoot.querySelector<HTMLElement>('mo-icon-button[icon=add]')
 
 		it('should not have a primary action without a "create" action', () => {
 			expect(fixture.component).toBeInstanceOf(EntityDataGrid)
@@ -78,6 +78,29 @@ describe('EntityDataGrid', () => {
 
 			expect(fixture.component.hasPrimaryAction).toBe(false)
 			expect(getCreateButton()).toBeNull()
+		})
+
+		it('should name the generated create button "Create" by default and after "createLabel" otherwise', async () => {
+			fixture.component.create = () => Promise.resolve()
+			await waitUntil(() => getCreateButton()?.getAttribute('aria-label') === 'Create')
+
+			fixture.component.createLabel = 'Add person'
+			await waitUntil(() => getCreateButton()?.getAttribute('aria-label') === 'Add person')
+		})
+
+		it('should disable the generated create button when "createDisabled"', async () => {
+			const create = vi.fn(() => Promise.resolve())
+			fixture.component.create = create
+			fixture.component.createDisabled = true
+			await fixture.updateComplete
+
+			expect(fixture.component.hasPrimaryAction).toBe(true)
+			expect(getCreateButton()!.hasAttribute('disabled')).toBe(true)
+
+			fixture.component.createDisabled = false
+			await fixture.updateComplete
+
+			expect(getCreateButton()!.hasAttribute('disabled')).toBe(false)
 		})
 
 		it('should keep rendering the generated create button alongside slotted primary actions', async () => {
@@ -127,7 +150,7 @@ describe('EntityDataGrid', () => {
 			})
 		})
 
-		const createButton = () => fixture.component.renderRoot.querySelector<HTMLElement>('mo-loading-button')
+		const createButton = () => fixture.component.renderRoot.querySelector<HTMLElement>('mo-icon-button[icon=add]')
 
 		it('should invoke a functional create action and refetch afterwards', async () => {
 			const create = vi.fn()
@@ -140,6 +163,24 @@ describe('EntityDataGrid', () => {
 
 			expect(create).toHaveBeenCalledTimes(1)
 			expect(requestFetchSpy).toHaveBeenCalledTimes(1)
+		})
+
+		it('should disable the create button while a create is pending', async () => {
+			let finish!: () => void
+			const create = vi.fn(() => new Promise<void>(resolve => finish = resolve))
+			fixture.component.create = create
+			await waitUntil(() => !!createButton())
+			vi.spyOn(fixture.component, 'requestFetch').mockResolvedValue(undefined)
+
+			createButton()!.click()
+			await fixture.updateComplete
+			createButton()!.click()
+
+			expect(createButton()!.hasAttribute('disabled')).toBe(true)
+			expect(create).toHaveBeenCalledTimes(1)
+
+			finish()
+			await waitUntil(() => !createButton()!.hasAttribute('disabled'))
 		})
 
 		it('should instantiate and confirm a dialog-class create action with empty parameters', async () => {

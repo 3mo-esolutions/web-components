@@ -1,4 +1,4 @@
-import { component, property, html, type TemplateResult } from '@a11d/lit'
+import { component, property, state, html, type TemplateResult } from '@a11d/lit'
 import { tooltip } from '@3mo/tooltip'
 import { type FetchableDialogComponentParameters as EntityWithId } from '@3mo/fetchable-dialog'
 import { EntityDialogComponent } from '@3mo/entity-dialog'
@@ -22,6 +22,8 @@ type CreateOrEditAction<TEntity extends EntityWithId> = CreateAction | EditActio
  * @attr isEntityDeletable - A predicate that determines whether an entity is deletable.
  * @attr rowContextMenuTemplate - A function that returns items of your own for the menu of the given rows, placed above Edit and Delete.
  * @attr createHidden - Whether to hide the primary action button generated for the create action.
+ * @attr createLabel - The tooltip and accessible name of the create button. Defaults to "Create".
+ * @attr createDisabled - Whether the create button is disabled, e.g. while what to create is not chosen yet.
  */
 @component('mo-entity-data-grid')
 export class EntityDataGrid<TEntity extends EntityWithId, TDataFetcherParameters extends FetchableDataGridParametersType = Record<string, never>, TDetailsElement extends Element | undefined = undefined> extends FetchableDataGrid<TEntity, TDataFetcherParameters, TDetailsElement> {
@@ -45,6 +47,8 @@ export class EntityDataGrid<TEntity extends EntityWithId, TDataFetcherParameters
 
 	@property({ type: Object }) rowContextMenuTemplate?: (rowData: Array<TEntity>) => TemplateResult
 	@property({ type: Boolean }) createHidden = false
+	@property() createLabel?: string
+	@property({ type: Boolean }) createDisabled = false
 
 	override readonly primaryContextMenuItemOnDoubleClick = true
 	override parameters = {} as TDataFetcherParameters
@@ -77,20 +81,32 @@ export class EntityDataGrid<TEntity extends EntityWithId, TDataFetcherParameters
 		await this.requestFetch()
 	}
 
-	/** The generated create button lives in @see primaryActionsTemplate rather than the slot's default content, hence the visibility contribution */
+	/** The generated create button renders beside the "primary-action" slot rather than as its default content, hence its contribution here */
 	override get hasPrimaryAction() {
 		return (!!this.create && !this.createHidden) || super.hasPrimaryAction
 	}
 
+	@state() private creating = false
+
 	protected override get primaryActionsTemplate() {
+		const create = async () => {
+			if (this.creating) {
+				return
+			}
+			this.creating = true
+			try {
+				await this.createAndRefetch()
+			} finally {
+				this.creating = false
+			}
+		}
 		return html`
 			${!this.create || this.createHidden ? html.nothing : html`
-				<mo-loading-button type='tonal' style='--mo-button-horizontal-padding: 0.5rem'
-					${tooltip(t('Create'))}
-					@click=${() => this.createAndRefetch()}
-				>
-					<mo-icon icon='add' style='display: flex'></mo-icon>
-				</mo-loading-button>
+				<mo-icon-button icon='add'
+					${tooltip(this.createLabel || t('Create'))}
+					?disabled=${this.createDisabled || this.creating}
+					@click=${create}
+				></mo-icon-button>
 			`}
 			${super.primaryActionsTemplate}
 		`
