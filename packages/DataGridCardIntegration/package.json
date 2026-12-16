@@ -1,6 +1,6 @@
 {
 	"name": "@3mo/data-grid-card-integration",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "A utility for data grids inside cards that drops the card's side padding, so the grid spans its full width.",
 	"repository": {
 		"type": "git",
@@ -31,6 +31,6 @@
 	},
 	"peerDependencies": {
 		"@3mo/card": "x",
-		"@3mo/data-grid": "x"
+		"@3mo/data-grid": ">=0.43.0"
 	}
 }

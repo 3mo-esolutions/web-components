@@ -89,8 +89,11 @@ rather than opening and closing rows.
 
 | Name | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
+| `actions` |  | `ElementRef<DataGridActions, void>` |  | The element presenting the generated toolbar actions outside the grid, a `DataGridActions`. While it is set, the toolbar renders no actions of its own. |
 | `rows` |  | `DataGridRow<TData, TDetailsElement>[]` |  | The rendered rows, sub rows included, in the order of their records. |
+| `hasPresentableActions` |  | `boolean` |  | Whether a `DataGridActions` can present the toolbar's actions outside the grid: the toolbar shows generated actions and nothing else, so that presenting them spares its row, and none slotted, as slotted elements cannot travel along. |
 | `resolvedPagination` |  | `{ readonly strategy: DataGridPaginationStrategy; readonly size: DataGridPaginationSize; } \| undefined` |  | Resolves effective pagination configuration from property, static default, and fallback. |
+| `actionsTemplate` |  | `HTMLTemplateResult` |  | The toolbar's actions, rendered in the toolbar or by its `actions` |
 | `data` | `data` | `TData[]` | `"new Array<TData>()"` | The data to be displayed in the DataGrid. It is an array of objects, where each object represents a row. |
 | `columns` | `columns` | `DataGridColumn<TData, any>[]` |  | The columns of the DataGrid, composed of their definitions and modifications. Assigning it gives the definitions in code, which column elements override. |
 | `headerHidden` | `headerHidden` | `boolean` | `false` | Whether the header should be hidden. |
@@ -155,6 +158,17 @@ rather than opening and closing rows.
 | `--mo-data-grid-footer-background` | The background of the footer. |
 | `--mo-data-grid-cell-padding` | The inline padding of the cells. Defaults to 0.5rem. |
 | `--mo-data-grid-column-sub-row-indentation` | The indentation of the first column in the sub row. Defaults to 20px. |
+
+### `mo-data-grid-actions`
+
+Presents a data grid's generated toolbar actions outside of it, e.g. in the header of a containing card.
+While it is connected, the data grid renders no actions in its own toolbar.
+
+#### Properties
+
+| Name | Attribute | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `dataGrid` | `dataGrid` | `DataGrid<any, any> \| undefined` |  | The data grid whose actions are presented. Set it before connecting the element. |
 
 ### `mo-data-grid-cell`
 

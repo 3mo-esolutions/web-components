@@ -1236,6 +1236,43 @@ describe('DataGrid', () => {
 		})
 	})
 
+	describe('Toolbar', () => {
+		const toolbarSlotOf = (component: TestDataGrid) => component.renderRoot.querySelector<HTMLSlotElement>('slot[name=toolbar]') ?? undefined
+
+		// The slot reserves a row height, which shall not apply while it has nothing to lay out.
+		describe('without toolbar content', () => {
+			const fixture = new ComponentTestFixture<TestDataGrid>(html`
+				<test-data-grid>
+					<div slot='filter'>Filter</div>
+				</test-data-grid>
+			`)
+
+			it('should render the toolbar for the filters', () => {
+				expect(fixture.component.hasToolbar).toBe(false)
+				expect(fixture.component.renderRoot.querySelector('#toolbar')).not.toBeNull()
+			})
+
+			it('should not reserve a row for the empty toolbar slot', () => {
+				expect(toolbarSlotOf(fixture.component)?.hasAttribute('data-empty')).toBe(true)
+				expect(toolbarSlotOf(fixture.component)?.checkVisibility()).toBe(false)
+			})
+		})
+
+		describe('with slotted toolbar content', () => {
+			const fixture = new ComponentTestFixture<TestDataGrid>(html`
+				<test-data-grid>
+					<div slot='toolbar'>Toolbar</div>
+				</test-data-grid>
+			`)
+
+			it('should lay the toolbar slot out', () => {
+				expect(fixture.component.hasToolbar).toBe(true)
+				expect(toolbarSlotOf(fixture.component)?.hasAttribute('data-empty')).toBe(false)
+				expect(toolbarSlotOf(fixture.component)?.checkVisibility()).toBe(true)
+			})
+		})
+	})
+
 	describe('Primary Action', () => {
 		const getPrimaryActionSlot = (component: TestDataGrid) => component.renderRoot.querySelector<HTMLSlotElement>('slot[name=primary-action]') ?? undefined
 

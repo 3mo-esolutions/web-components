@@ -197,6 +197,11 @@ export class FetchableDataGrid<TData, TDataFetcherParameters extends FetchableDa
 		return super.supportsDynamicPageSize && !this.hasServerSidePagination
 	}
 
+	/** The refetch button below renders unconditionally */
+	protected override get hasGeneratedActions() {
+		return true
+	}
+
 	protected override get toolbarActionsTemplate() {
 		return html`
 			<mo-fetchable-data-grid-refetch-icon-button

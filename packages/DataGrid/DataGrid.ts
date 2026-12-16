@@ -1,4 +1,4 @@
-import { property, component, Component, html, css, query, type PropertyValues, event, style, literal, staticHtml, type HTMLTemplateResult, repeat, isServer } from '@a11d/lit'
+import { property, component, Component, html, css, query, type PropertyValues, event, style, literal, staticHtml, type HTMLTemplateResult, repeat, isServer, ElementRef } from '@a11d/lit'
 import { LocalStorage } from '@a11d/local-storage'
 import { NotificationComponent } from '@a11d/lit-application'
 import { Downloader } from '@3mo/downloader'
@@ -12,7 +12,7 @@ import { DataGridEditability, DataGridController, type DataGridRankedSortDefinit
 import { DataGridColumnComponentsController } from './DataGridColumnComponentsController.js'
 import { DataGridColumnDefinitions } from './DataGridColumnDefinitions.js'
 import { DataGridPageSizeController } from './DataGridPageSizeController.js'
-import { type DataGridColumn, type DataGridCell, type DataGridFooter, type DataGridHeader, type DataGridRow, type DataGridReorderChange } from './index.js'
+import { type DataGridActions, type DataGridColumn, type DataGridCell, type DataGridFooter, type DataGridHeader, type DataGridRow, type DataGridReorderChange } from './index.js'
 import { DataGridToolbarElementStyles } from './DataGridToolbarElementStyles.js'
 import { DataGridPagination, type DataGridPaginationLike, type DataGridPaginationSize, type DataGridPaginationStrategy } from './DataGridPagination.js'
 
@@ -175,6 +175,12 @@ export class DataGrid<TData, TDetailsElement extends Element | undefined = undef
 	@property({ type: Boolean }) hasAlternatingBackground = DataGrid.hasAlternatingBackground.value
 
 	@property({ type: Boolean }) exportable = false
+
+	/** The element presenting the generated toolbar actions outside the grid, a {@link DataGridActions}. While it is set, the toolbar renders no actions of its own. */
+	readonly actions = new ElementRef<DataGridActions>({
+		updated: () => this.requestUpdate(),
+		disconnected: () => this.requestUpdate(),
+	})
 
 	@property({
 		type: Number,
@@ -339,6 +345,26 @@ export class DataGrid<TData, TDetailsElement extends Element | undefined = undef
 
 	get hasPrimaryAction() {
 		return this.primaryActionDefaultTemplate !== html.nothing || this.primaryActionElements.length > 0
+	}
+
+	/**
+	 * Whether a {@link DataGridActions} can present the toolbar's actions outside the grid:
+	 * the toolbar shows generated actions and nothing else, so that presenting them spares its row,
+	 * and none slotted, as slotted elements cannot travel along.
+	 */
+	get hasPresentableActions() {
+		return (this.hasFilters || this.hasPrimaryAction)
+			&& !this.hasToolbar
+			&& this.hasGeneratedActions
+			&& this.primaryActionElements.length === 0
+			&& !this.slotController.hasAssignedElements('toolbar-action')
+	}
+
+	/** Whether the grid generates toolbar actions of its own. Subclasses generating actions unconditionally, e.g. a refetch button, override this. */
+	protected get hasGeneratedActions() {
+		return this.primaryActionDefaultTemplate !== html.nothing
+			|| this.toolbarActionDefaultTemplate !== html.nothing
+			|| this.hasFilters
 	}
 
 	get hasSums() {
@@ -527,6 +553,7 @@ export class DataGrid<TData, TDetailsElement extends Element | undefined = undef
 	protected override updated(...parameters: Parameters<Component['updated']>) {
 		this.header?.requestUpdate()
 		this.footer?.requestUpdate()
+		this.actions.value?.requestUpdate()
 		this.navigateToLastValidPageIfNeeded()
 		return super.updated(...parameters)
 	}
@@ -630,6 +657,14 @@ export class DataGrid<TData, TDetailsElement extends Element | undefined = undef
 				display: flow-root;
 				padding: var(--mo-data-grid-toolbar-padding);
 
+				/*
+					Takes up no space while nothing occupies the row, but remains rendered,
+					so that the filters keep animating open and closed.
+				*/
+				&[data-empty] {
+					padding: 0;
+				}
+
 				#actions {
 					/* Floats, so that only the toolbar is narrowed by the actions while the filter rows below use the full width */
 					float: inline-end;
@@ -649,6 +684,11 @@ export class DataGrid<TData, TDetailsElement extends Element | undefined = undef
 					hence the floating actions narrow it instead of pushing it below.
 				*/
 				slot[name=toolbar] {
+					/* Reserves no row of its own while empty, e.g. while the actions are presented outside the grid */
+					&[data-empty] {
+						display: none;
+					}
+
 					display: flex;
 					flex-flow: row wrap;
 					gap: 0.5rem;
@@ -933,19 +973,30 @@ export class DataGrid<TData, TDetailsElement extends Element | undefined = undef
 	}
 
 	protected get toolbarTemplate() {
-		return this.hasToolbar === false && this.hasFilters === false && this.hasPrimaryAction === false ? html.nothing : html`
-			<div id='toolbar'>
-				<mo-flex id='actions' direction='horizontal-reversed' gap='0.5rem' alignItems='center'>
-					${this.primaryActionsTemplate}
-					${this.toolbarActionsTemplate}
-				</mo-flex>
-				<slot name='toolbar'>
+		const presented = !!this.actions.value
+		const empty = this.hasToolbar === false && this.hasFilters === false && (presented || this.hasPrimaryAction === false)
+		return empty ? html.nothing : html`
+			<div id='toolbar' ?data-empty=${presented && !this.hasToolbar && !this.filtersOpen}>
+				${presented ? html.nothing : html`
+					<mo-flex id='actions' direction='horizontal-reversed' gap='0.5rem' alignItems='center'>
+						${this.actionsTemplate}
+					</mo-flex>
+				`}
+				<slot name='toolbar' ?data-empty=${!this.hasToolbar}>
 					${this.toolbarDefaultTemplate}
 				</slot>
 				<slot name='filter' ?data-collapsed=${!this.filtersOpen}>
 					${this.filtersDefaultTemplate}
 				</slot>
 			</div>
+		`
+	}
+
+	/** The toolbar's actions, rendered in the toolbar or by its {@link actions} */
+	get actionsTemplate() {
+		return html`
+			${this.primaryActionsTemplate}
+			${this.toolbarActionsTemplate}
 		`
 	}
 

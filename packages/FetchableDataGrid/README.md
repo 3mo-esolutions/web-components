@@ -61,8 +61,11 @@ import '@3mo/fetchable-data-grid'
 | `paginationParameters` | `paginationParameters` | `((parameters: { readonly page: number; readonly pageSize: number; }) => Partial<TDataFetcherParameters>) \| undefined` |  | The parameters that are passed to the fetch function when the page changes. This enables server-side pagination, whose pages are streamed into the grid as the user scrolls unless the resolved `pagination` opts into explicit page navigation. |
 | `sortParameters` | `sortParameters` | `(() => Partial<TDataFetcherParameters>) \| undefined` |  | The parameters that are passed to the fetch function when the sort changes. This enables server-side sorting. |
 | `autoRefetch` | `autoRefetch` | `number \| undefined` |  | The interval in seconds at which the data should be refetched automatically. If set, the DataGrid will automatically refetch the data at the specified interval. |
+| `actions` |  | `ElementRef<DataGridActions, void>` |  | The element presenting the generated toolbar actions outside the grid, a `DataGridActions`. While it is set, the toolbar renders no actions of its own. |
 | `rows` |  | `DataGridRow<TData, TDetailsElement>[]` |  | The rendered rows, sub rows included, in the order of their records. |
+| `hasPresentableActions` |  | `boolean` |  | Whether a `DataGridActions` can present the toolbar's actions outside the grid: the toolbar shows generated actions and nothing else, so that presenting them spares its row, and none slotted, as slotted elements cannot travel along. |
 | `resolvedPagination` |  | `{ readonly strategy: DataGridPaginationStrategy; readonly size: DataGridPaginationSize; } \| undefined` |  | Resolves effective pagination configuration from property, static default, and fallback. |
+| `actionsTemplate` |  | `HTMLTemplateResult` |  | The toolbar's actions, rendered in the toolbar or by its `actions` |
 | `data` | `data` | `TData[]` | `"new Array<TData>()"` | The data to be displayed in the DataGrid. It is an array of objects, where each object represents a row. |
 | `columns` | `columns` | `DataGridColumn<TData, any>[]` |  | The columns of the DataGrid, composed of their definitions and modifications. Assigning it gives the definitions in code, which column elements override. |
 | `headerHidden` | `headerHidden` | `boolean` | `false` | Whether the header should be hidden. |
