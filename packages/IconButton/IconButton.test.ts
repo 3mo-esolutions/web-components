@@ -102,6 +102,19 @@ describe('IconButton', () => {
 			expect(parseFloat(getComputedStyle(getButton()).paddingTop)).toBeCloseTo(padding / 2, 1)
 		})
 
+		it('should take the padding from "--mo-icon-button-padding", inherited from an ancestor', async () => {
+			const container = document.createElement('div')
+			container.style.setProperty('--mo-icon-button-padding', '1px')
+			fixture.component.before(container)
+			container.append(fixture.component)
+			await settle()
+
+			expect(getComputedStyle(getButton()).paddingTop).toBe('1px')
+
+			container.after(fixture.component)
+			container.remove()
+		})
+
 		it('should suppress md\'s 48px touch-target layer, which would otherwise steal neighbouring clicks', async () => {
 			await settle()
 

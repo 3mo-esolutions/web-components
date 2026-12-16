@@ -53,6 +53,12 @@ A `button`. Its `aria-label`, `aria-haspopup` and `aria-expanded` pass on to the
 | --- | --- |
 | `icon` | Content in place of the icon. |
 
+#### CSS custom properties
+
+| Name | Description |
+| --- | --- |
+| `--mo-icon-button-padding` | The space between the icon and the button's edge. Defaults to 0.4em, or 0.2em when "dense". |
+
 #### CSS parts
 
 | Name | Description |

@@ -14,6 +14,8 @@ import { MdIconButton } from '@material/web/iconbutton/icon-button.js'
  *
  * @slot icon - Content in place of the icon.
  *
+ * @cssprop --mo-icon-button-padding - The space between the icon and the button's edge. Defaults to 0.4em, or 0.2em when "dense".
+ *
  * @csspart button - The native button element wrapping the icon-button.
  * @csspart ripple - The ripple effect of the icon-button.
  * @csspart focus-ring - The focus ring of the icon-button.
@@ -61,14 +63,13 @@ export class IconButton extends Component {
 				--md-focus-ring-color: currentColor;
 
 				cursor: inherit;
-			}
+				&::part(button) {
+					padding: var(--mo-icon-button-padding, 0.4em);
+				}
 
-			md-icon-button::part(button) {
-				padding: 0.4em;
-			}
-
-			:host([dense]) md-icon-button::part(button) {
-				padding: 0.2em;
+				&[data-dense]::part(button) {
+					padding: 0.2em;
+				}
 			}
 
 			mo-icon {
@@ -91,8 +92,10 @@ export class IconButton extends Component {
 
 	protected override get template() {
 		return html`
-			<md-icon-button exportparts='button,ripple,focus-ring' ?disabled=${this.disabled}
+			<md-icon-button exportparts='button,ripple,focus-ring'
+				?disabled=${this.disabled}
 				.ariaLabel=${this.ariaLabel ?? null} .ariaHasPopup=${this.ariaHasPopup ?? null} .ariaExpanded=${this.ariaExpanded ?? null}
+				?data-dense=${this.dense}
 			>
 				<slot name='icon'>
 					<mo-icon icon=${this.icon}></mo-icon>
