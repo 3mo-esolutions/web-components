@@ -135,6 +135,8 @@ export abstract class FieldDateTimeBase<T> extends FieldComponent<T> {
 				border-radius: var(--mo-border-radius);
 				color: var(--mo-color-foreground);
 				font-size: 0.875em;
+				overflow: auto;
+				overscroll-behavior: contain;
 			}
 
 			#selector {

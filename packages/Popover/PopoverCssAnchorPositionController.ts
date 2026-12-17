@@ -84,8 +84,14 @@ export class PopoverCssAnchorPositionController extends Controller {
 				position-visibility: always;
 			}
 
+			/* Shrunk to the room on its side, where the whole fits on neither side but a few rows still do. */
+			@position-try --mo-popover-shrunk {
+				max-block-size: 100%;
+				min-block-size: 10rem;
+			}
+
 			:host([placement^=block]) {
-				position-try: normal flip-block, flip-inline, flip-block flip-inline;
+				position-try: normal flip-block, flip-inline, flip-block flip-inline, --mo-popover-shrunk, --mo-popover-shrunk flip-block;
 				--_starting-margin-block: calc(-1 * var(--_starting-distance));
 				--_starting-margin-inline: 0;
 			}

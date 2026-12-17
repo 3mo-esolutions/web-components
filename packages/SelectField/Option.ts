@@ -65,8 +65,11 @@ export class Option<T> extends SelectionListItem {
 
 			:host {
 				cursor: pointer;
-				min-height: 36px;
 				width: 100%;
+				min-height: 2.25rem;
+				@media (pointer: coarse) {
+					min-height: 2.75rem;
+				}
 			}
 
 			:host([data-navigability=current]) {

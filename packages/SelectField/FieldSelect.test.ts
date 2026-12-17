@@ -387,10 +387,10 @@ describe('FieldSelect', () => {
 				}
 
 				await applyReferenceWidth(400)
-				expect(popover.clientWidth).toBe(400)
+				expect(popover.offsetWidth).toBe(400)
 
 				await applyReferenceWidth(fixture.component.getBoundingClientRect().width)
-				expect(popover.clientWidth).toBe(240)
+				expect(popover.offsetWidth).toBe(240)
 			})
 
 			it('should close the menu when the field is scrolled out of the viewport', async () => {

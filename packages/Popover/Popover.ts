@@ -206,6 +206,8 @@ export class Popover extends Component {
 		return css`
 			:host {
 				box-shadow: var(--mo-shadow);
+				/* The fallbacks' maximum sizes are the room beside the anchor, which the border must not overflow. */
+				box-sizing: border-box;
 				margin: 0;
 				padding: 0;
 				border: 1px solid var(--mo-color-transparent-gray-3);
