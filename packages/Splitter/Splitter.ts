@@ -100,7 +100,8 @@ export class Splitter extends Component {
 		const sizeProp = this.direction === 'horizontal' || this.direction === 'horizontal-reversed' ? 'width' : 'height'
 		const styles = {
 			'flex': item.collapsed ? undefined : index === this.items.length - 1 || item.size === undefined ? '1' : undefined,
-			[sizeProp]: item.collapsed ? '0' : (item.size ?? 'fit-content'),
+			// "min-content" as the size itself, as Firefox ignores it as a "min-height"
+			[sizeProp]: item.collapsed ? 'min-content' : (item.size ?? 'fit-content'),
 			[`min-${sizeProp}`]: item.collapsed ? 'min-content' : item.min ?? 'min-content',
 		}
 		return html`

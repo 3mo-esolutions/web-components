@@ -73,7 +73,8 @@ export class SplitterResizerHost extends Component {
 
 			:host([collapsed]) {
 				pointer-events: none;
-				visibility: collapse;
+				/* "hidden" rather than "collapse", which Firefox gives no space as a flex item */
+				visibility: hidden;
 			}
 
 			:host([direction=horizontal]), :host([direction=horizontal-reversed]) {

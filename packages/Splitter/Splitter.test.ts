@@ -236,7 +236,7 @@ describe('Splitter', () => {
 			fixture.component.items[0]!.collapsed = collapsed
 			await fixture.updateComplete
 			// The resizer host transitions "all" over 250ms, and visibility only flips at the very end of it.
-			const visibility = collapsed ? 'collapse' : 'visible'
+			const visibility = collapsed ? 'hidden' : 'visible'
 			await pollUntil(() => getComputedStyle(resizerHostsOf(fixture.component)[0]!).visibility === visibility)
 			await settle()
 		}
@@ -256,8 +256,15 @@ describe('Splitter', () => {
 			const resizer = resizerHostsOf(fixture.component)[0]!
 
 			expect(resizer.isConnected).toBe(true)
-			expect(getComputedStyle(resizer).visibility).toBe('collapse')
+			expect(getComputedStyle(resizer).visibility).toBe('hidden')
 			expect(getComputedStyle(resizer).pointerEvents).toBe('none')
+		})
+
+		it('should keep the space of the hidden resizer, so that the items do not collapse against each other (measured)', async () => {
+			await collapse(true)
+			const [first, second] = fixture.component.items.map(item => item.getBoundingClientRect())
+
+			expect(second!.top - first!.bottom).toBeGreaterThan(5)
 		})
 
 		it('should restore the declared size when expanded again (measured)', async () => {
@@ -266,6 +273,32 @@ describe('Splitter', () => {
 			await collapse(false)
 
 			expect(extentOf(fixture.component.items[0]!, 'vertical')).toBeCloseTo(size * 0.5, -1)
+		})
+
+		describe('with content', () => {
+			for (const direction of directions) {
+				describe(`when ${direction}`, () => {
+					const fixture = new ComponentTestFixture<Splitter>(html`
+						<mo-splitter direction=${direction} style='width: ${size}px; height: ${size}px'>
+							<mo-splitter-item collapsed>
+								<div style='display: flex; flex-direction: ${isHorizontal(direction) ? 'row' : 'column'}'>
+									<div style='flex: 0 0 auto; width: 40px; height: 40px'></div>
+								</div>
+							</mo-splitter-item>
+							<mo-splitter-item>
+								<div></div>
+							</mo-splitter-item>
+						</mo-splitter>
+					`)
+
+					it('should keep a collapsed item as large as its content (measured)', async () => {
+						await settle()
+
+						expect(extentOf(fixture.component.items[0]!, direction)).toBeCloseTo(40, 0)
+						expect(extentOf(fixture.component.items[1]!, direction)).toBeGreaterThan(size - 40 - 30)
+					})
+				})
+			}
 		})
 	})
 

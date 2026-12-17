@@ -3,6 +3,7 @@ import { ComponentTestFixture } from '@a11d/lit-testing'
 import { type SplitterItem } from '@3mo/splitter'
 import { type MasterDetail } from './MasterDetail.js'
 import './index.js'
+import '../CollapsibleCard/index.js'
 
 @component('master-detail-test-consumer')
 class DetailForwardingConsumer extends Component {
@@ -294,6 +295,66 @@ describe('MasterDetail', () => {
 			expect(fixture.component.collapsed).toBe(true)
 			expect(items()[1].collapsed).toBe(true)
 			expect(resizer()).not.toBeNull()
+		})
+
+		describe('with a collapsible card as detail', () => {
+			const cardFixture = (collapsed: boolean) => new ComponentTestFixture<MasterDetail>(html`
+				<mo-master-detail ?collapsed=${collapsed} style='height: 600px; --mo-collapsible-card-transition-duration: 0s'>
+					<div slot='master'>Master</div>
+					<mo-collapsible-card slot='detail' heading='Detail' ?collapsed=${collapsed}>Body</mo-collapsible-card>
+				</mo-master-detail>
+			`)
+
+			const settle = async (masterDetail: MasterDetail) => {
+				await masterDetail.updateComplete
+				await masterDetail.renderRoot.querySelector('mo-splitter')!.updateComplete
+				await masterDetail.querySelector('mo-collapsible-card')!.updateComplete
+				await new Promise(resolve => setTimeout(resolve, 50))
+			}
+
+			const collapse = async (masterDetail: MasterDetail, collapsed: boolean) => {
+				masterDetail.querySelector('mo-collapsible-card')!.collapsed = collapsed
+				masterDetail.collapsed = collapsed
+				await settle(masterDetail)
+			}
+
+			const expectDetailPaneToShowTheCardHeader = (masterDetail: MasterDetail) => {
+				const card = masterDetail.querySelector('mo-collapsible-card')!
+				const detailPane = [...masterDetail.renderRoot.querySelectorAll('mo-splitter-item')][1]!.getBoundingClientRect()
+				const header = card.renderRoot.querySelector('[part=header]')!.getBoundingClientRect()
+				expect(header.height).toBeGreaterThan(0)
+				expect(detailPane.height).toBeCloseTo(card.getBoundingClientRect().height, 0)
+				expect(detailPane.top).toBeLessThanOrEqual(header.top + 1)
+				expect(detailPane.bottom).toBeGreaterThanOrEqual(header.bottom - 1)
+			}
+
+			describe('when collapsed from the start', () => {
+				const fixture = cardFixture(true)
+
+				it('should shrink the detail pane to the card\'s header rather than hiding it', async () => {
+					await settle(fixture.component)
+
+					expectDetailPaneToShowTheCardHeader(fixture.component)
+				})
+			})
+
+			describe('when collapsed after being open', () => {
+				const fixture = cardFixture(false)
+
+				it('should shrink the detail pane to the card\'s header rather than hiding it', async () => {
+					await collapse(fixture.component, true)
+
+					expectDetailPaneToShowTheCardHeader(fixture.component)
+				})
+
+				it('should shrink the detail pane to the card\'s header again after it was expanded', async () => {
+					await collapse(fixture.component, true)
+					await collapse(fixture.component, false)
+					await collapse(fixture.component, true)
+
+					expectDetailPaneToShowTheCardHeader(fixture.component)
+				})
+			})
 		})
 	})
 })

@@ -128,9 +128,9 @@ describe('SplitterResizerHost', () => {
 		fixture.component.collapsed = true
 		await fixture.updateComplete
 		// The host transitions "all" over 250ms and visibility only flips at the very end of it.
-		await pollUntil(() => getComputedStyle(fixture.component).visibility === 'collapse')
+		await pollUntil(() => getComputedStyle(fixture.component).visibility === 'hidden')
 
-		expect(getComputedStyle(fixture.component).visibility).toBe('collapse')
+		expect(getComputedStyle(fixture.component).visibility).toBe('hidden')
 		expect(getComputedStyle(fixture.component).pointerEvents).toBe('none')
 	})
 })
