@@ -213,11 +213,11 @@ export class MenuBarController<T extends MenuBarItemElement = MenuBarItemElement
 	}
 
 	/**
-	 * Hovering switches menus only once one is open. Listened to on the render root, as a `pointerover`
-	 * between items rendered in the host's own shadow root never reaches the host.
+	 * Hovering switches menus only once one is open. A `pointerover` also fires as content appears under
+	 * a resting pointer, which would undo a switch by the keyboard.
 	 */
-	@eventListener({ type: 'pointerover', target(this: MenuBarController) { return this.host.renderRoot } })
-	protected handlePointerOver(event: PointerEvent) {
+	@eventListener('pointermove')
+	protected handlePointerMove(event: PointerEvent) {
 		const item = this.navigability.indexability.itemAt(event.composedPath())?.options.data
 		if (event.pointerType === 'mouse' && this.openItem && item) {
 			this.open(item, { method: 'pointer', event })

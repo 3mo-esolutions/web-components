@@ -1,6 +1,7 @@
 import { html } from '@a11d/lit'
 import { ComponentTestFixture } from '@a11d/lit-testing'
 import { FocusController } from '@3mo/focus-controller'
+import { userEvent } from 'vitest/browser'
 import '@3mo/menu'
 import { type MenuBar } from './MenuBar.js'
 import { type MenuBarItem } from './MenuBarItem.js'
@@ -108,6 +109,18 @@ describe('MenuBar', () => {
 		await tick()
 
 		keydown(triggers()[0]!, 'ArrowRight')
+		await settleUntil(() => menus()[1]!.open)
+
+		expect(menus()[0]!.open).toBe(false)
+		expect(menus()[1]!.open).toBe(true)
+	})
+
+	it('should open the menu a mouse moves to while one is open', async () => {
+		await userEvent.hover(triggers()[0]!)
+		fixture.component.menuBarController.open(items()[0])
+		await settleUntil(() => menus()[0]!.open)
+
+		await userEvent.hover(triggers()[1]!)
 		await settleUntil(() => menus()[1]!.open)
 
 		expect(menus()[0]!.open).toBe(false)

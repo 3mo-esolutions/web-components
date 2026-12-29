@@ -214,13 +214,22 @@ describe('MenuBarController', () => {
 		it('should follow the pointer once a menu is open', () => {
 			controller().open(items()[0])
 
-			triggers()[1]!.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', bubbles: true, composed: true }))
+			triggers()[1]!.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', bubbles: true, composed: true }))
+
+			expect(controller().openItem).toBe(items()[1])
+		})
+
+		it('should not switch back when content appears under a resting pointer', () => {
+			controller().open(items()[0])
+			keydown(triggers()[0]!, 'ArrowRight')
+
+			triggers()[0]!.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', bubbles: true, composed: true }))
 
 			expect(controller().openItem).toBe(items()[1])
 		})
 
 		it('should not open on hover while nothing is open', () => {
-			triggers()[1]!.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', bubbles: true, composed: true }))
+			triggers()[1]!.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', bubbles: true, composed: true }))
 
 			expect(controller().openItem).toBeUndefined()
 		})
@@ -228,7 +237,7 @@ describe('MenuBarController', () => {
 		it('should not follow a touch', () => {
 			controller().open(items()[0])
 
-			triggers()[1]!.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'touch', bubbles: true, composed: true }))
+			triggers()[1]!.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'touch', bubbles: true, composed: true }))
 
 			expect(controller().openItem).toBe(items()[0])
 		})
@@ -244,7 +253,7 @@ describe('MenuBarController', () => {
 			const [file, edit] = controller.items
 			controller.open(file)
 
-			edit!.trigger.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', relatedTarget: file!.trigger, bubbles: true, composed: true }))
+			edit!.trigger.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', bubbles: true, composed: true }))
 
 			expect(controller.openItem).toBe(edit)
 			controller.close()
