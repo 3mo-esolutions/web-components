@@ -219,7 +219,7 @@ export class Calendar extends Component {
 	private get columns() {
 		return [
 			!this.includeWeekNumber ? undefined : '[week-number] var(--mo-calendar-item-size)',
-			...CalendarDatesController.sampleWeek.map(day => `[${this.getColumnName(day)}] var(--mo-calendar-item-size)`),
+			...this.sampleWeek.map(day => `[${this.getColumnName(day)}] var(--mo-calendar-item-size)`),
 		].join(' ')
 	}
 
@@ -257,17 +257,17 @@ export class Calendar extends Component {
 		`
 	}
 
-	private static get weekDaysTemplate() {
+	private get weekDaysTemplate() {
 		return html`
 			<mo-grid class='weekdays' columns='subgrid'>
-				${CalendarDatesController.sampleWeek.map((day, index) => {
+				${this.sampleWeek.map(day => {
 					const { narrow, short, long } = {
 						narrow: day.format({ weekday: 'narrow' }),
 						short: day.format({ weekday: 'short' }),
 						long: day.format({ weekday: 'long' }),
 					}
 					return html`
-						<span style='grid-column: day-${index + 1}' title=${long}>
+						<span style='grid-column: ${this.getColumnName(day)}' title=${long}>
 							${long === short ? narrow : short}
 						</span>
 					`
@@ -294,21 +294,28 @@ export class Calendar extends Component {
 				</div>
 				${this.view < FieldDateTimePrecision.Week ? html.nothing : html`
 					<mo-grid justifyContent='center' autoRows='var(--mo-calendar-item-size)' columns=${this.view > FieldDateTimePrecision.Month ? this.columns : 'auto'}>
-						${Calendar.weekDaysTemplate}
-						${this.datesController.data.filter(d => d.year === date.year && d.month === date.month).map((day, index, month) => index === 0 || day.dayOfWeek === Calendar.firstDayOfWeek ? this.getWeekTemplate(Calendar.getWeek(month, index)) : html.nothing)}
+						${this.weekDaysTemplate}
+						${this.datesController.data.filter(d => d.year === date.year && d.month === date.month).map((day, index, month) => index === 0 || day.dayOfWeek === this.firstDayOfWeek ? this.getWeekTemplate(this.getWeek(month, index)) : html.nothing)}
 					</mo-grid>
 				`}
 			</mo-flex>
 		`
 	}
 
+	/** The days of a week in column order: the locale's, or Monday first while rows are numbered, so that each row is one ISO week. */
+	private get sampleWeek() {
+		const week = CalendarDatesController.sampleWeek
+		const monday = week.findIndex(day => day.dayOfWeek === 1)
+		return !this.includeWeekNumber ? week : [...week.slice(monday), ...week.slice(0, monday)]
+	}
+
 	/** The day the weeks begin on, which is the first column of the header row. */
-	private static get firstDayOfWeek() { return CalendarDatesController.sampleWeek[0]!.dayOfWeek }
+	private get firstDayOfWeek() { return this.sampleWeek[0]!.dayOfWeek }
 
 	/** The days of a month from the one at the index up to the end of its week. */
-	private static getWeek(month: ReadonlyArray<DateTime>, index: number) {
+	private getWeek(month: ReadonlyArray<DateTime>, index: number) {
 		const day = month[index]!
-		const position = (day.dayOfWeek - Calendar.firstDayOfWeek + day.daysInWeek) % day.daysInWeek
+		const position = (day.dayOfWeek - this.firstDayOfWeek + day.daysInWeek) % day.daysInWeek
 		return month.slice(index, index + day.daysInWeek - position)
 	}
 
@@ -331,7 +338,7 @@ export class Calendar extends Component {
 				${this.datesController.observerIntersectionNavigation(date, FieldDateTimePrecision.Week)}
 			>
 				${!this.includeWeekNumber ? html.nothing : html`
-					<div class='week-number' style='grid-column: week-number'>${(week.find(day => day.dayOfWeek === 1) ?? date).weekOfYear?.format()}</div>
+					<div class='week-number' style='grid-column: week-number'>${date.weekOfYear?.format()}</div>
 				`}
 				${week.map(day => this.getDayTemplate(day))}
 			</mo-grid>
@@ -390,7 +397,7 @@ export class Calendar extends Component {
 		}
 
 		if (precision === FieldDateTimePrecision.Week) {
-			return this.navigationDate.weekStart.valueOf() === date.weekStart.valueOf()
+			return precision.equals(this.navigationDate, date)
 		}
 
 		return this.navigationDate.year === date.year

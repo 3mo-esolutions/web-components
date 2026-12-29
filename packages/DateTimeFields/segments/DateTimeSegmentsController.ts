@@ -166,8 +166,7 @@ export class DateTimeSegmentsController<THost extends ReactiveControllerHost = R
 	}
 
 	private normalize(date: DateTime) {
-		const precision = this.options.precision
-		return this.segmenter.adopt(precision.key === 'week' ? date.weekStart.dayStart : precision.getRange(date).start!)
+		return this.segmenter.adopt(this.options.precision.getRange(date).start!)
 	}
 
 	// #region Editing

@@ -197,6 +197,13 @@ describe('DateTime', () => {
 			expect(dateTime.day).toBe(29)
 		})
 
+		it('should number ISO weeks in the Gregorian calendar, where the first week holds the first Thursday', () => {
+			const newYearsEve = DateTime.from(Date.parse('2026-12-31T12:00:00.000Z'), 'gregory', 'UTC')
+
+			expect(newYearsEve.weekOfYear).toBe(53)
+			expect(newYearsEve.yearOfWeek).toBe(2026)
+		})
+
 		it('should fall back to iso8601 week numbering when the calendar defines none', () => {
 			const instant = Date.parse('2025-05-19T00:00:00.000Z')
 			const persian = DateTime.from(instant, 'persian', 'UTC')
@@ -327,7 +334,7 @@ describe('DateTime', () => {
 			expect(dateTime().weekStart.day).toBe(9)
 			expect(dateTime().weekEnd.day).toBe(15)
 
-			Localizer.locales.current = 'en'
+			Localizer.locales.current = 'en-US'
 			expect(dateTime().weekStart.day).toBe(8)
 			expect(dateTime().weekEnd.day).toBe(14)
 		})

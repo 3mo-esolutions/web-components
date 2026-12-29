@@ -33,7 +33,9 @@ export class FieldDateTimePrecision {
 
 	getRange(date: DateTime) {
 		if (this === FieldDateTimePrecision.Week) {
-			return date.weekRange
+			// The ISO week its number counts, Monday to Sunday, rather than the locale's.
+			const start = date.subtract({ days: date.dayOfWeek - 1 }).dayStart
+			return new DateTimeRange(start, start.add({ weeks: 1 }).subtract({ seconds: 1 }))
 		}
 		const start = date.with({
 			year: date.year,
@@ -48,7 +50,7 @@ export class FieldDateTimePrecision {
 
 	equals(left: DateTime, right: DateTime): boolean {
 		if (this === FieldDateTimePrecision.Week) {
-			return left.weekStart.valueOf() === right.weekStart.valueOf()
+			return this.getRange(left).start!.valueOf() === this.getRange(right).start!.valueOf()
 		}
 
 		return left.year === right.year
@@ -61,7 +63,7 @@ export class FieldDateTimePrecision {
 
 	isSmallerThan(left: DateTime, right: DateTime): boolean {
 		if (this === FieldDateTimePrecision.Week) {
-			return left.weekStart.valueOf() < right.weekStart.valueOf()
+			return this.getRange(left).start!.valueOf() < this.getRange(right).start!.valueOf()
 		}
 
 		return left.year < right.year

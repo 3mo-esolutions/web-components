@@ -131,8 +131,10 @@ export class DateTime extends Date {
 	@memoize() override get calendarId() { return this.zonedDateTime.calendarId }
 	@memoize() get dayOfWeek() { return this.zonedDateTime.dayOfWeek }
 	@memoize() get dayOfYear() { return this.zonedDateTime.dayOfYear }
-	@memoize() get weekOfYear() { return this.zonedDateTime.weekOfYear ?? this.iso8601.weekOfYear }
-	@memoize() get yearOfWeek() { return this.zonedDateTime.yearOfWeek ?? this.iso8601.yearOfWeek }
+	/** The ISO week, Monday to Sunday, the first holding the year's first Thursday; whereas `weekStart` follows the locale's first day. */
+	@memoize() get weekOfYear() { return this.iso8601.weekOfYear }
+	/** The year the ISO week of `weekOfYear` belongs to. */
+	@memoize() get yearOfWeek() { return this.iso8601.yearOfWeek }
 	@memoize() get hoursInDay() { return this.zonedDateTime.hoursInDay }
 	@memoize() get daysInWeek() { return this.zonedDateTime.daysInWeek }
 	@memoize() get daysInMonth() { return this.zonedDateTime.daysInMonth }

@@ -311,6 +311,48 @@ describe('Calendar', () => {
 
 			expect(weekNumbers).toEqual(['22', '23', '24', '25', '26', '27'])
 		})
+
+		it('should mark the row of the selected week, whatever the value\'s time of day', async () => {
+			const target = weekTarget().add({ days: 2, hours: 14 })
+			fixture.component.value = new DateTimeRange(target, target)
+			await navigateTo(target)
+
+			const selected = queryAll<HTMLElement>('.week[data-start]').filter(row => row.querySelectorAll('.day').length > 1)
+
+			expect(selected.length).toBe(1)
+			expect(selected[0]!.querySelector('.week-number')!.textContent!.trim()).toBe(target.weekOfYear!.format())
+		})
+
+		describe('in a locale whose weeks begin on Sunday', () => {
+			beforeEach(async () => {
+				Localizer.locales.current = 'en-US'
+				await settle()
+			})
+
+			it('should pick the week whose number the clicked row shows', async () => {
+				// 21 May 2025 is in ISO week 21, Monday 19 to Sunday 25 May.
+				const target = DateTime.from(Date.parse('2025-05-21T12:00:00.000Z'), CalendarDatesController.today.calendarId, CalendarDatesController.today.timeZoneId)
+				await navigateTo(target)
+				vi.spyOn(fixture.component.dateClick, 'dispatch').mockReturnValue(undefined)
+
+				const row = query<HTMLElement>('.week[data-navigating]')!
+				row.click()
+
+				expect(row.querySelector('.week-number')!.textContent!.trim()).toBe('21')
+				expect(dispatchedDate().weekOfYear).toBe(21)
+			})
+
+			it('should begin numbered rows on Monday, and unnumbered ones on Sunday', async () => {
+				const firstWeekday = () => query<HTMLElement>('.weekdays span')!.title
+
+				expect(firstWeekday()).toBe('Monday')
+
+				fixture.component.precision = FieldDateTimePrecision.Day
+				await settle()
+
+				expect(firstWeekday()).toBe('Sunday')
+			})
+		})
 	})
 
 	describe('scrolling navigation', () => {
