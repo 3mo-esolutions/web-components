@@ -22,6 +22,10 @@ export abstract class DateList extends Component {
 				display: flex;
 				flex-direction: column;
 				min-height: 0;
+				--_item-size: 2rem;
+				@media (pointer: coarse) {
+					--_item-size: 2.75rem;
+				}
 			}
 
 			mo-scroller {
@@ -35,7 +39,7 @@ export abstract class DateList extends Component {
 				inset-block-start: 50%;
 				inset-inline: 0;
 				width: 100%;
-				height: 32px;
+				height: var(--_item-size);
 				border-block: 2px dashed var(--mo-color-gray-transparent);
 			}
 
@@ -44,7 +48,7 @@ export abstract class DateList extends Component {
 			}
 
 			mo-selectable-list-item {
-				min-height: 32px;
+				min-height: var(--_item-size);
 				padding-block: 8px;
 				scroll-snap-align: center;
 			}

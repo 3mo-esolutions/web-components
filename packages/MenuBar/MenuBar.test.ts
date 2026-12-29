@@ -125,6 +125,21 @@ describe('MenuBar', () => {
 		expect(FocusController.activeElement).toBe(menus()[1]!.items[0]!)
 	})
 
+	it('should keep the menu it switched from closed when switching while that one reports its opening', async () => {
+		const [file, edit] = menus()
+		triggers()[0]!.focus()
+		const reported = new Promise<void>(resolve => file!.renderRoot.addEventListener('toggle', () => resolve(), { capture: true, once: true }))
+		fixture.component.menuBarController.open(items()[0])
+		await reported
+
+		keydown(triggers()[0]!, 'ArrowRight')
+		await settleUntil(() => FocusController.activeElement === edit!.items[0])
+
+		expect(FocusController.activeElement).toBe(edit!.items[0]!)
+		expect(file!.open).toBe(false)
+		expect(edit!.open).toBe(true)
+	})
+
 	it('should hide and skip the items which do not fit, announcing the verdict', async () => {
 		const overflows = new Array<boolean>()
 		fixture.component.addEventListener('overflowChange', event => overflows.push((event as CustomEvent<boolean>).detail))

@@ -36,6 +36,21 @@ describe('Popover', () => {
 		const generic = new ComponentTestFixture(() => new GenericPopover())
 		const customTarget = new ComponentTestFixture(() => new CustomTargetPopover())
 
+		it('should stay closed when closed while its opening is still being reported', async () => {
+			const popover = generic.component.popoverElement
+			const reported = new Promise<void>(resolve => popover.addEventListener('toggle', () => resolve(), { capture: true, once: true }))
+			popover.open = true
+			await reported
+
+			popover.open = false
+			await popover.updateComplete
+			popover.dispatchEvent(new ToggleEvent('toggle', { oldState: 'closed', newState: 'open' }))
+			await popover.updateComplete
+
+			expect(popover.open).toBe(false)
+			expect(popover.matches(':popover-open')).toBe(false)
+		})
+
 		it('should ignore "display: flex" when not opened', () => {
 			expect(getComputedStyle(generic.component.popoverElement).display).toBe('none')
 

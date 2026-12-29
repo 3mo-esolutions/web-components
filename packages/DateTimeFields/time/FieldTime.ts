@@ -111,6 +111,8 @@ export class FieldTime extends FieldComponent<string> {
 				border-radius: var(--mo-border-radius);
 				color: var(--mo-color-foreground);
 				font-size: 0.875em;
+				overflow: auto;
+				overscroll-behavior: contain;
 			}
 
 			#selector {

@@ -21,7 +21,12 @@ export class MenuItem extends ListItem {
 		return css`
 			${super.styles}
 			${menuItemColumns}
-			:host { min-height: 2.25rem; }
+			:host {
+				min-height: 2.25rem;
+				@media (pointer: coarse) {
+					min-height: 2.75rem;
+				}
+			}
 		`
 	}
 
